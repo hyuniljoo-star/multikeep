@@ -1,0 +1,10 @@
+{
+  "v": 1,
+  "intervalMultiplier": 1,
+  "backgroundMultiplier": 1,
+  "safetyRoundMultiplier": 1,
+  "lightCheck": true,
+  "downloadBudgetPerMin": 30000,
+  "message": null,
+  "validUntil": null
+}
