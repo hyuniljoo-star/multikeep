@@ -5,6 +5,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const small = matchMedia('(max-width: 980px)');
+const handy = matchMedia('(max-width: 640px)');   /* 휴대폰 폭: 누르지 않아도 보여 주고, 글자는 넣지 않는다 */
 
 /* ── 윗줄 ── */
 const top_ = $('.top');
@@ -389,7 +390,8 @@ function finish() {
   showEnd();
 }
 function showEnd() {
-  EndCue.show(stageBox, again);
+  const cue_ = EndCue.show(stageBox, again);
+  if (handy.matches) $('.ec-a', cue_).textContent = '이렇게 이어져요';
   stage.inert = true;
   /* 화면 아래로 잘리면 그만큼만 부드럽게 올려 보여 준다 */
   later(() => {
@@ -749,6 +751,7 @@ async function softReset() {
 
 /* ── 좁은 화면: 저절로 돌아가는 화면 ── */
 let paused = false, looping = false, run = 0;
+const view = ph => stage.classList.toggle('show-ph', ph);
 const autoBtn = $('#autoBtn');
 const wait = async (ms, id) => {
   let left = ms;
@@ -768,20 +771,24 @@ async function loop() {
   const id = ++run;
   try {
     for (;;) {
-      await softReset();
+      view(false); await softReset();
       await wait(500, id); showCue(1); setOpen(true);
       await wait(1300, id); showCue(2); setEditing(true);
       await wait(600, id); await type(text, initial.text, id);
       await wait(600, id); stage.classList.add('sync'); await wait(650, id); addMemo();
-      await wait(2100, id); showCue(3); await wait(500, id); toggleItem(1);
-      await wait(2100, id); showCue(4); await wait(700, id); toggleFromPhone(2);
-      await wait(2600, id); showCue(5); await wait(500, id); openPhoneEditor($('[data-id="lake"]', phCards));
+      await wait(350, id); view(true);
+      await wait(1750, id); showCue(3); view(false); await wait(800, id); toggleItem(1);
+      await wait(450, id); view(true);
+      await wait(1700, id); showCue(4); await wait(700, id); toggleFromPhone(2);
+      await wait(500, id); view(false);
+      await wait(2100, id); showCue(5); view(true); await wait(700, id); openPhoneEditor($('[data-id="lake"]', phCards));
       await wait(900, id); await type(phText, '저녁 7시에 산책\n노을 보기', id);
       await wait(600, id); savePhone();
-      await wait(2600, id); showCue(6); await wait(500, id); setTab('img');
+      await wait(300, id); view(false);
+      await wait(2300, id); showCue(6); view(true); await wait(700, id); setTab('img');
       await wait(2200, id); showCue(7); await wait(500, id); setSheet(true);
       await wait(2400, id); setSheet(false); setTab('memo');
-      await wait(700, id); setOpen(false);
+      await wait(700, id); view(false); await wait(400, id); setOpen(false);
       await wait(900, id); showEnd(); autoBtn.style.visibility = 'hidden';
       break;                                   /* 「다시 하기」를 누를 때까지 그대로 */
     }
@@ -812,11 +819,13 @@ function mode(smooth) {
   mark.tabIndex = auto ? -1 : 0;
   stage.setAttribute('aria-label', auto ? 'PC 서랍과 휴대폰에서 메모와 체크가 서로 이어지는 화면' : '');
   stage.inert = auto;
-  waiting = auto && !calm.matches;
+  waiting = auto && !calm.matches && !handy.matches;
+  view(false);
   stage.classList.toggle('wait', waiting);
   goAuto.hidden = !waiting;
   autoBtn.style.visibility = waiting ? 'hidden' : '';
   if (auto && calm.matches) endState();
+  else if (handy.matches) { intro = false; loop(); }
   else if (!calm.matches) peek(smooth === true);
 }
 goAuto.addEventListener('click', () => {
@@ -827,6 +836,7 @@ goAuto.addEventListener('click', () => {
   loop();
 });
 small.addEventListener('change', () => mode());
+handy.addEventListener('change', () => mode());
 mode();
 /* 처음 안내는 화면이 자리 잡은 뒤에 */
 setTimeout(refreshGuide, 1700);
@@ -852,7 +862,7 @@ stickies.forEach(el => {
   el.addEventListener('pointerdown', e => {
     el.style.zIndex = ++topZ;
     if (e.target.closest('textarea, label, input')) return;
-    if (!el.classList.contains('s-img') && !e.target.closest('.grip')) return;   /* 메모·체크는 윗부분, 이미지는 아무 곳이나 */
+    if (!el.classList.contains('s-img') && !e.target.closest('.grip')) return;   /* 메모·체크는 상단바, 이미지는 아무 곳이나 */
     e.preventDefault();
     grab = { x: e.clientX - el.pos.x, y: e.clientY - el.pos.y };
     el.setPointerCapture(e.pointerId);
@@ -961,32 +971,46 @@ function stickIn() {
 }
 /* 포스트잇 하나를 끌었다가 제자리에 */
 const desk_ = $('#desk'), deskCoach = $('#deskCoach'), memoNote = stickies[0];
-let deskTouched = false;
+let deskTouched = false, said = null, tidied = false;
 function deskSay(note, text) {
   if (deskTouched) return;
+  said = [note, text];
   const span = deskCoach.firstElementChild;
   span.textContent = text;
   const dy = small.matches ? 10 : 14, x = note.pos.x + 8, left = Math.max(6, Math.min(x, desk_.clientWidth - span.offsetWidth - 6));
   let y = note.pos.y + note.offsetHeight + dy;
-  const above = y + span.offsetHeight > desk_.clientHeight - 40;
+  const above = y + span.offsetHeight > desk_.clientHeight - 40 || (handy.matches && note.pos.y - span.offsetHeight - dy >= 4);
   if (above) y = note.pos.y - span.offsetHeight - dy;
   deskCoach.dataset.side = above ? 'top' : 'bottom';
   deskCoach.style.transform = `translate(${Math.round(left)}px,${Math.round(y)}px)`;
   deskCoach.style.setProperty('--ax', Math.round(34 + x - left) + 'px');
   deskCoach.classList.add('show');
 }
-const deskHint = () => deskSay(memoNote, '윗부분은 옮기기, 안쪽은 바로 수정');
+const deskHint = () => deskSay(memoNote, handy.matches ? '상단바를 끌면 옮겨져요' : '상단바는 옮기기, 안쪽은 바로 수정');
 ['pointerdown', 'keydown'].forEach(t => desk_.addEventListener(t, () => { deskTouched = true; deskCoach.classList.remove('show'); }, true));
 /* 시범이 끝난 자리: 오른쪽에 위아래로 가지런히, 사진은 왼쪽 아래 그대로. 말풍선은 둘 사이에 */
 function tidySpots() {
   const W = desk_.clientWidth, H = desk_.clientHeight, pic = stickies[2];
   const x = Math.max(W - memoNote.offsetWidth - 70, pic.pos.x + pic.offsetWidth + 2);
-  return { memo: [x, small.matches ? 14 : H * .11], check: [x, small.matches ? H : H * .5] };   /* H: 맨 아래(put 이 맞춰 줌) */
+  return { memo: [x, handy.matches ? 60 : small.matches ? 14 : H * .11], check: [x, small.matches ? H : H * .5] };   /* H: 맨 아래(put 이 맞춰 줌) */
 }
 function tidy() {
   const spot = tidySpots();
   put(stickies[1], ...spot.check); put(memoNote, ...spot.memo);
+  tidied = true;
 }
+/* 바탕화면 크기가 바뀌면(창 크기·확대·글꼴) 정돈한 자리와 말풍선을 함께 다시 잡는다. 말풍선만 옛 자리에 남으면 잘린다 */
+function deskFit() {
+  if (deskTouched) return;
+  layout();
+  if (tidied) tidy();
+  if (said && deskCoach.classList.contains('show')) deskSay(...said);
+}
+/* 창 크기가 바뀌면 layout() 이 포스트잇을 처음 자리로 돌려놓으므로, 바탕화면 크기가 그대로여도 다시 잡는다 */
+addEventListener('resize', deskFit);
+addEventListener('load', deskFit);
+new ResizeObserver(deskFit).observe(desk_);
+document.fonts && document.fonts.ready.then(deskFit);
 function deskShow() {
   if (deskTouched) return;
   const W = desk_.clientWidth, H = desk_.clientHeight, spot = tidySpots();
@@ -1014,7 +1038,7 @@ function deskShow() {
     /* 옮긴 자리에서 이어서: 메모에 한 줄 적고, 체크 하나 */
     const box = $$('input', stickies[1])[1];
     await h.glide(h.point(ta, .7, .55), 650);
-    deskSay(memoNote, '눌러서 바로 고쳐요');
+    deskSay(memoNote, handy.matches ? '붙인 채로 고쳐져요' : '눌러서 바로 고쳐요');
     await h.tap(); ta.classList.add('typing');
     await h.wait(250);
     for (const c of '\n늦지 않기') { ta.value += c; await h.wait(120); }
@@ -1040,6 +1064,7 @@ function phoneShow() {
     if (!inPop) home.classList.remove('used');
   };
   const demo = Hand.play($('.pin-ph'), async h => {
+    home.classList.add('used');
     await h.enter(h.point(wg, .55, .55));
     await h.wait(200);
     h.down(); wg.classList.add('press'); await h.wait(220); h.up(); wg.classList.remove('press');
@@ -1072,6 +1097,11 @@ if (!calm.matches) {
   addEventListener('load', still);
   addEventListener('resize', still);
 }
+
+/* ── 폰: 글자 넣기 없음. 읽기 전용이면 눌러도 자판이 뜨지 않는다 (시연은 값을 직접 넣는다) ── */
+const noType = () => $$('textarea, #popAdd input').forEach(t => { t.readOnly = handy.matches; });
+noType();
+handy.addEventListener('change', noType);
 
 /* ── 요금 ── */
 const plans = {

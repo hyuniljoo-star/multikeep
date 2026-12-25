@@ -17,6 +17,11 @@
   const drag = document.querySelector('#drag');
   const q = s => drag.querySelector(s);
   const cur = q('.dg-cur'), win = q('.dg-win');
+  if (matchMedia('(max-width: 640px)').matches) {   /* 폰에는 화살표가 없다: 손가락 */
+    cur.setAttribute('viewBox', '0 0 32 38');
+    cur.classList.add('dg-finger');
+    cur.innerHTML = '<path d="M12 2.5c1.5 0 2.6 1.1 2.6 2.6v10.6l1.4.2v-1.5c0-1.2 1-2.1 2.2-2.1s2.1.9 2.1 2.1v2.1l1.1.2v-1c0-1.1.9-2 2.1-2s2 .9 2 2v2l.6.1v-.6c0-1 .8-1.8 1.8-1.8s1.8.8 1.8 1.8v8.3c0 6.3-4.2 10.7-10.4 10.7h-2.1c-3.500 0-5.8-1.6-7.9-4.600L3.500 23c-.9-1.2-.6-2.800.5-3.600 1.100-.8 2.600-.6 3.400.4l2 2.5V5.1c0-1.5 1.100-2.600 2.600-2.600z" fill="#fff" stroke="#232642" stroke-width="1.6" stroke-linejoin="round"/>';
+  }
   const mid = el => {
     const a = el.getBoundingClientRect(), b = drag.getBoundingClientRect();
     return [a.left - b.left + a.width / 2, a.top - b.top + a.height / 2];
@@ -35,6 +40,7 @@
   async function carry(src, ghost, done, alive) {
     const a = mid(src), b = mid(q(done === 'got1' ? '.dg-file' : '.dg-input'));
     const half = [ghost.offsetWidth / 2, ghost.offsetHeight / 2];
+    drag.classList.add('carry');
     move(cur, [a[0] + 40, a[1] + 60], a, 700, { opacity: 1 });
     await nap(850); if (!alive()) return;
     src.classList.add('pick');
@@ -48,6 +54,7 @@
     win.classList.remove('over');
     src.classList.remove('pick');
     drag.classList.add(done);
+    drag.classList.remove('carry');
     await nap(900);
   }
   let manual = false;                /* 방문자가 직접 해 보기 시작하면 시연은 끝 */
@@ -74,7 +81,7 @@
       el.getAnimations().forEach(x => x.cancel());
       if (+from.opacity) el.animate([from, { translate: from.translate, opacity: 0 }], { duration: 450, easing: 'ease' });
     });
-    drag.classList.remove('got1', 'got2');
+    drag.classList.remove('got1', 'got2', 'carry');
     win.classList.remove('over');
     drag.querySelectorAll('.pick').forEach(e => e.classList.remove('pick'));
     drag.classList.add('hands');   /* 'try' 는 첫 화면 등장 효과의 이름이라 쓰면 안 된다 */

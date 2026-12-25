@@ -4,6 +4,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const handy = matchMedia('(max-width: 640px)');
 const sec = $('#folder');
 if (!sec) return;
 const win = $('#fd'), rail = $('#fdList'), grid = $('#fdGrid'), title = $('#fdTitle'), hint = $('#fdHint'), add = $('#fdAdd'), top = $('#fdTop');
@@ -152,6 +153,7 @@ let input = null;
 function askName() {
   if (input) return input.focus();
   if (folders.length >= 6) return say('체험에서는 6개까지 만들 수 있어요.');
+  if (handy.matches) return createFolder(['영수증', '맛집', '사진', '기록'].find(n => !folders.some(f => f.name === n)) || '새 폴더');
   input = el('input', 'fd-input'); input.maxLength = 8; input.placeholder = '폴더 이름';
   input.setAttribute('aria-label', '새 폴더 이름 (저장되거나 전송되지 않아요)');
   rail.after(input);
@@ -231,6 +233,7 @@ function guide() {
     else if (a.top < b.top) rail.parentElement.scrollTop -= b.top - a.top + 8;
   }
   goal?.classList.add('goal');
+  if (handy.matches) node.classList.add('goal');
   coach.dataset.side = where;
   coach.firstElementChild.textContent = msg;
   place();
@@ -518,7 +521,10 @@ async function play(list) {
   say('이제 직접 해 보세요.');
   settle();
 }
-chips.forEach((b, i) => b.addEventListener('click', () => play([i])));
+chips.forEach((b, i) => b.addEventListener('click', () => {
+  play([i]);
+  if (handy.matches) wrap.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });   /* 폰: 단추 아래 그림까지 */
+}));
 function restart() {
   handDemo?.cancel(); unend();
   stopDemo();
