@@ -83,6 +83,7 @@ const ripple = $('#ripple'), goAuto = $('#goAuto'), FIRST = '여기를 눌러 �
 let intro = false, introT, waiting = false;   /* waiting: 좁은 화면에서 첫 누름을 기다리는 중 */
 let busy = 0;   /* 반대쪽 기기에 반영 중인 일의 수 */
 function guide(el, msg, where) {
+  if (stage.dataset.show) el = null;   /* 저절로 보여 주는 동안은 「눌러 보세요」 말풍선을 쉰다 */
   $$('.pulse', stage).forEach(e => e.classList.remove('pulse'));
   target = el; side = where;
   ripple.classList.toggle('show', el === mark && msg === FIRST);
@@ -389,9 +390,18 @@ function finish() {
   if (EndCue.on(stageBox) || !allDone()) return;
   showEnd();
 }
+let showT = 0, showing = false, eatShow = 0;   /* showing: 넓은 화면에서 저절로 보여 주는 중 */
+async function startShow() {
+  if (handy.matches || calm.matches) return;
+  if (small.matches) { await again(); goAuto.click(); return; }
+  stopLoop(); peekDemo?.cancel(); hideEnd();
+  showing = true; stage.dataset.show = 1; guide(null);
+  loop();
+}
 function showEnd() {
-  const cue_ = EndCue.show(stageBox, again);
-  if (handy.matches) $('.ec-a', cue_).textContent = '이렇게 이어져요';
+  clearTimeout(showT);
+  showT = setTimeout(startShow, 3000);
+  EndCue.show(stageBox, again);
   stage.inert = true;
   /* 화면 아래로 잘리면 그만큼만 부드럽게 올려 보여 준다 */
   later(() => {
@@ -734,7 +744,8 @@ document.addEventListener('pointerdown', () => document.documentElement.classLis
 $('#heroTry').addEventListener('click', e => {
   e.preventDefault();
   $('#try').scrollIntoView({ block: small.matches ? 'start' : 'center' });
-  if (EndCue.on(stageBox) || (!small.matches && tryLabel.textContent === '다시 체험하기')) again();
+  if (handy.matches) return;
+  if (showing || EndCue.on(stageBox) || (!small.matches && tryLabel.textContent === '다시 체험하기')) again();
 });
 addEventListener('resize', place);
 drawer.addEventListener('transitionend', e => { if (e.target === drawer) place(); });
@@ -751,7 +762,6 @@ async function softReset() {
 
 /* ── 좁은 화면: 저절로 돌아가는 화면 ── */
 let paused = false, looping = false, run = 0;
-const view = ph => stage.classList.toggle('show-ph', ph);
 const autoBtn = $('#autoBtn');
 const wait = async (ms, id) => {
   let left = ms;
@@ -766,36 +776,42 @@ async function type(el, value, id) {
   for (const ch of value) { el.value += ch; await wait(90, id); }
 }
 async function loop() {
-  if (looping || waiting || !small.matches || calm.matches) return;
+  if (looping || waiting || (!small.matches && !showing) || calm.matches) return;
   looping = true;
   const id = ++run;
   try {
     for (;;) {
-      view(false); await softReset();
+      await softReset();
+      if (showing) intro = true;   /* 보여 주는 동안은 안내 말풍선을 쉰다 */
       await wait(500, id); showCue(1); setOpen(true);
       await wait(1300, id); showCue(2); setEditing(true);
       await wait(600, id); await type(text, initial.text, id);
       await wait(600, id); stage.classList.add('sync'); await wait(650, id); addMemo();
-      await wait(350, id); view(true);
-      await wait(1750, id); showCue(3); view(false); await wait(800, id); toggleItem(1);
-      await wait(450, id); view(true);
-      await wait(1700, id); showCue(4); await wait(700, id); toggleFromPhone(2);
-      await wait(500, id); view(false);
-      await wait(2100, id); showCue(5); view(true); await wait(700, id); openPhoneEditor($('[data-id="lake"]', phCards));
+      await wait(2100, id); showCue(3); await wait(500, id); toggleItem(1);
+      await wait(2100, id); showCue(4); await wait(700, id); toggleFromPhone(2);
+      await wait(2600, id); showCue(5); await wait(500, id); openPhoneEditor($('[data-id="lake"]', phCards));
       await wait(900, id); await type(phText, '저녁 7시에 산책\n노을 보기', id);
       await wait(600, id); savePhone();
-      await wait(300, id); view(false);
-      await wait(2300, id); showCue(6); view(true); await wait(700, id); setTab('img');
+      await wait(2600, id); showCue(6); await wait(500, id); setTab('img');
       await wait(2200, id); showCue(7); await wait(500, id); setSheet(true);
       await wait(2400, id); setSheet(false); setTab('memo');
-      await wait(700, id); view(false); await wait(400, id); setOpen(false);
+      await wait(700, id); setOpen(false);
+      if (showing) { await wait(2400, id); continue; }
       await wait(900, id); showEnd(); autoBtn.style.visibility = 'hidden';
       break;                                   /* 「다시 하기」를 누를 때까지 그대로 */
     }
     looping = false;
   } catch { /* 멈춤 */ }
 }
-function stopLoop() { run++; looping = false; }
+function stopLoop() { run++; looping = false; showing = false; delete stage.dataset.show; clearTimeout(showT); }
+/* 보여 주는 중에 손을 대면 처음 상태로 돌려 직접 해 보게 한다. 그 누름은 멈추는 데만 쓴다 */
+['pointerdown', 'keydown'].forEach(t => stage.addEventListener(t, e => {
+  if (!showing || e.key === 'Tab') return;
+  e.stopPropagation(); e.preventDefault();
+  if (t === 'pointerdown') eatShow = performance.now() + 600;
+  again();
+}, true));
+stage.addEventListener('click', e => { if (performance.now() < eatShow) { e.stopPropagation(); e.preventDefault(); } }, true);
 autoBtn.addEventListener('click', () => {
   paused = !paused;
   autoBtn.textContent = paused ? '다시 재생' : '일시정지';
@@ -813,19 +829,97 @@ function endState() {
     ['1', '2'].forEach(i => $(`[data-item="${i}"]`, list).parentElement.classList.add('done')); paintCheck(list);
   });
 }
+/* ── 휴대폰 폭: PC 와 휴대폰을 위아래로 따로 보여 준다 ── */
+const pcBox = $('.pc'), phBox = $('#phBox');
+async function typeAt(h, el, value) {
+  el.value = '';
+  for (const ch of value) { el.value += ch; await h.wait(28); }
+}
+/* 한 바퀴가 끝나면 잠깐 보여 주고, 카드가 흐려진 뒤 처음부터 */
+async function loopTour(h, cards, reset_, tour) {
+  h.hide();
+  await h.wait(1800);
+  const out = cards.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, fill: 'forwards' });
+  await out.finished;
+  reset_();
+  out.cancel();
+  cards.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+  tour.play();
+}
+function pcReset() {
+  pcCards.innerHTML = initial.pc; text.value = initial.text; count();
+  setEditing(false); setOpen(false);
+}
+const pcTour = Tour.make(pcBox, async h => {
+  pcReset();
+  await h.wait(200); await h.tap(mark); setOpen(true);
+  await h.wait(420); await h.tap(addBtn); setEditing(true);
+  await h.wait(300); await Promise.all([h.move(doneBtn), typeAt(h, text, initial.text)]);
+  await h.wait(120); await h.tap(doneBtn); setEditing(false);
+  insert(pcCards, makeCard(initial.text, 'new0')); count();
+  await h.wait(380); await h.tap($('#pcCards [data-card="shop"] [data-item="1"]')); setItem(pcCards, 1, true);
+  await loopTour(h, pcCards, pcReset, pcTour);
+});
+function phReset() {
+  phCards.innerHTML = initial.ph; setSheet(false); closePhoneEditor(); setTab('memo'); phCards.scrollTop = 0;
+}
+function checkCard(title, items) {
+  const c = document.createElement('article');
+  c.className = 'card c-yellow check enter';
+  c.innerHTML = '<h5><i class="ck-ic">✓</i></h5><ul></ul>';
+  $('h5', c).append(title);
+  items.forEach(t => {
+    const li = document.createElement('li');
+    li.innerHTML = '<button type="button" class="box" aria-pressed="false" tabindex="-1"></button><span></span>';
+    $('span', li).textContent = t;
+    $('ul', c).append(li);
+  });
+  return c;
+}
+const phTour = Tour.make(phBox, async h => {
+  const write = async (kind, title, body) => {
+    await h.tap($('#phPlus')); setSheet(true);
+    await h.wait(330); await h.tap($(kind)); setSheet(false); openPhoneEditor(null); $('#phEdTitle').textContent = title;
+    await h.wait(300); await Promise.all([h.move($('#phDone')), typeAt(h, phText, body)]);
+    await h.wait(120); await h.tap($('#phDone')); closePhoneEditor();
+    await h.wait(260);
+  };
+  phReset();
+  await h.wait(200);
+  await write('#phWrite', '새 메모', initial.text);
+  insert(phCards, makeCard(initial.text, 'new0'));
+  await h.wait(150);
+  await write('.w-check', '체크리스트', '칫솔\n충전기\n우산');
+  const list = checkCard('챙길 것', ['칫솔', '충전기', '우산']);
+  insert(phCards, list);
+  await h.wait(350);
+  for (const li of [...list.querySelectorAll('li')].slice(0, 2)) {
+    await h.tap($('.box', li)); li.classList.add('done'); $('.box', li).setAttribute('aria-pressed', 'true');
+  }
+  await loopTour(h, phCards, phReset, phTour);
+});
+function phoneMode() {
+  intro = false;
+  stage.inert = false;
+  stage.classList.remove('wait', 'sync'); goAuto.hidden = true; autoBtn.style.visibility = 'hidden';
+  EndCue.hide(pcBox); EndCue.hide(phBox);
+  screen_.inert = true; $('.ph-screen').inert = true;
+  if (calm.matches) { setOpen(true); return; }
+  pcTour.play(); phTour.play();
+}
+
 function mode(smooth) {
   stopLoop(); waiting = false; reset();
+  if (handy.matches) return phoneMode();
   const auto = small.matches;
   mark.tabIndex = auto ? -1 : 0;
   stage.setAttribute('aria-label', auto ? 'PC 서랍과 휴대폰에서 메모와 체크가 서로 이어지는 화면' : '');
   stage.inert = auto;
-  waiting = auto && !calm.matches && !handy.matches;
-  view(false);
+  waiting = auto && !calm.matches;
   stage.classList.toggle('wait', waiting);
   goAuto.hidden = !waiting;
   autoBtn.style.visibility = waiting ? 'hidden' : '';
   if (auto && calm.matches) endState();
-  else if (handy.matches) { intro = false; loop(); }
   else if (!calm.matches) peek(smooth === true);
 }
 goAuto.addEventListener('click', () => {
@@ -836,7 +930,10 @@ goAuto.addEventListener('click', () => {
   loop();
 });
 small.addEventListener('change', () => mode());
-handy.addEventListener('change', () => mode());
+/* 폰 폭을 넘나들면 화면 구성이 통째로 달라 새로 연다 */
+const wasHandy = handy.matches;
+let flipT;   /* 화면 찍기·인쇄처럼 잠깐 바뀌는 것은 넘긴다 */
+handy.addEventListener('change', () => { clearTimeout(flipT); flipT = setTimeout(() => { if (handy.matches !== wasHandy) location.reload(); }, 700); });
 mode();
 /* 처음 안내는 화면이 자리 잡은 뒤에 */
 setTimeout(refreshGuide, 1700);
@@ -1052,6 +1149,57 @@ function deskShow() {
   }, drop);
   if (demo) demo.done.then(() => { if (!deskTouched) { tidy(); deskHint(); } }); else { tidy(); deskHint(); }
 }
+/* 휴대폰 폭: 포스트잇을 붙이고 → 상단바로 옮기고 → 적고 → 체크, 되풀이 */
+async function phoneDesk(h) {
+  const memo = stickies[0], check = stickies[1], ta = $('textarea', memo), box = $$('input', check)[1], was = ta.value;
+  for (;;) {
+    deskCoach.classList.remove('show');
+    ta.value = was; box.checked = false; ta.classList.remove('typing');
+    stickies.forEach(el => { el.moved = false; });
+    layout();
+    await h.wait(100);
+    if (memo.classList.contains('wait')) { stickIn(); await h.wait(1300); } else await h.wait(300);
+    const spot = tidySpots();
+    for (const [note, to] of [[check, spot.check], [memo, spot.memo]]) {
+      const grip = $('.grip', note), home = { ...note.pos };
+      await h.move(grip, .55, .6);
+      h.down(); note.style.zIndex = ++topZ; note.classList.add('drag'); note.moved = true; await h.wait(120);
+      const from = h.point(grip, .55, .6);
+      const dx = Math.max(6, Math.min(to[0], desk_.clientWidth - note.offsetWidth - 8)) - home.x;
+      const dy = Math.max(6, Math.min(to[1], desk_.clientHeight - note.offsetHeight - 44)) - home.y;
+      deskCoach.classList.remove('show');
+      await h.slide([from[0] + dx, from[1] + dy], 1100, p => put(note, home.x + p[0] - from[0], home.y + p[1] - from[1]));
+      h.up(); note.classList.remove('drag');
+      if (note === memo) deskSay(memo, '상단바를 끌면 옮겨져요');
+    }
+    await h.tap(ta, .7, .55); deskSay(memo, '붙인 채로 적어요'); ta.classList.add('typing');
+    const typing = async () => { for (const c of '\n늦지 않기') { ta.value += c; await h.wait(45); } };
+    await Promise.all([typing(), h.wait(500).then(() => h.move(box))]);
+    ta.classList.remove('typing');
+    deskSay(check, '체크도 바로 돼요'); await h.tap(box); box.checked = true;
+    await h.wait(150); h.hide();
+    await h.wait(1200); deskCoach.classList.remove('show');
+    await h.wait(300);
+  }
+}
+/* 휴대폰 폭: 위젯 → 작은 창 → 체크 → 완료, 되풀이 */
+async function phoneHome(h) {
+  const box = $$('input', popList)[1];
+  for (;;) {
+    box.checked = false; paintWidget();
+    await h.wait(200);
+    await h.tap(wg, .55, .55); popup(true);
+    await h.wait(420);
+    await h.tap(box); box.checked = true; paintWidget();
+    await h.wait(120);
+    await h.tap($('#popDone')); popup(false);
+    await h.wait(420);
+    await h.tap(wgMemo, .55, .55); popup(true, popMemo, wgMemo);
+    await h.wait(420);
+    await h.tap($('#popMemoDone')); closeMemo();
+    await h.wait(150); h.hide(); await h.wait(700);
+  }
+}
 /* 위젯을 눌러 작은 창을 열고, 체크했다가 되돌리고, 닫는다 */
 function phoneShow() {
   if (pinStop) return;
@@ -1081,7 +1229,14 @@ function phoneShow() {
   }, back);
   if (demo) $('.pin-ph').addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { pinStop = true; demo.cancel(); } }, { once: true });
 }
-if (!calm.matches) {
+if (handy.matches) {
+  $('#desk').inert = true; $('#home').inert = true;
+}
+if (handy.matches && !calm.matches) {
+  stickies.forEach(el => el.classList.add('wait'));
+  Tour.make(desk_, phoneDesk).play();
+  Tour.make($('#home'), phoneHome).play();
+} else if (!calm.matches) {
   stickies.forEach(el => el.classList.add('wait'));
   const once = (el, ratio, fn) => {
     const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); fn(); } }, { threshold: ratio });
@@ -1099,9 +1254,7 @@ if (!calm.matches) {
 }
 
 /* ── 폰: 글자 넣기 없음. 읽기 전용이면 눌러도 자판이 뜨지 않는다 (시연은 값을 직접 넣는다) ── */
-const noType = () => $$('textarea, #popAdd input').forEach(t => { t.readOnly = handy.matches; });
-noType();
-handy.addEventListener('change', noType);
+$$('textarea, #popAdd input').forEach(t => { t.readOnly = handy.matches; });
 
 /* ── 요금 ── */
 const plans = {
@@ -1110,6 +1263,7 @@ const plans = {
   life:  { i: 2, was: '79,000원', now: '59,000원', per: '한 번', why: '출시 후 3개월 한정가 (잠정)', others: '월간 3,900원 · 연간 33,000원' },
 };
 const seg = $('#seg'), box = $('#pricebox');
+if (handy.matches) box.before(seg);
 let swapT;
 function pick(key) {
   const p = plans[key];
@@ -1118,7 +1272,7 @@ function pick(key) {
   box.classList.add('swap');
   clearTimeout(swapT);
   swapT = setTimeout(() => {
-    $('#was').textContent = p.was; $('#now').textContent = p.now; $('#per').textContent = p.per; $('#why').textContent = p.why; $('#others').textContent = p.others; $('#aiCredit').textContent = key === 'life' ? '1,500' : '5,000';
+    $('#was').textContent = p.was; $('#now').textContent = p.now; $('#per').textContent = p.per; $('#why').textContent = p.why; $('#others').textContent = p.others;
     box.classList.remove('swap');
   }, calm.matches ? 0 : 200);
 }

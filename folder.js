@@ -8,7 +8,7 @@ const handy = matchMedia('(max-width: 640px)');
 const sec = $('#folder');
 if (!sec) return;
 const win = $('#fd'), rail = $('#fdList'), grid = $('#fdGrid'), title = $('#fdTitle'), hint = $('#fdHint'), add = $('#fdAdd'), top = $('#fdTop');
-const EASE = 'cubic-bezier(.22,1,.36,1)', HINT = 'PC는 끌어다 놓고, 휴대폰은 길게 눌러 골라서 옮겨요.';
+const EASE = 'cubic-bezier(.22,1,.36,1)', HINT = 'PC는 끌어다 놓고, 휴대폰은 꾹 눌러 끌면 돼요.';
 const CARDS = [
   ['a', '강릉 일정', '토요일 9시 출발', 'y', 'trip'], ['b', '순두부 맛집', '경포호 근처', 'b', null],
   ['c', '회의 메모', '금요일까지 초안', 'p', 'work'], ['d', '챙길 것', '카메라, 충전기', 'g', null],
@@ -101,21 +101,21 @@ function pickCard(id) {
 function fly(from, to) {
   if (calm.matches || !from.isConnected) return Promise.resolve();
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), g = from.cloneNode(true);
-  g.classList.add('fd-ghost'); g.classList.remove('picked', 'held');
-  Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', translate: '' });   /* 놓은 자리에서 이어서 날아간다 */
+  g.classList.add('fd-ghost'); g.classList.remove('picked', 'held', 'in-wrap');
+  Object.assign(g.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', translate: '', scale: '' });   /* 놓은 자리에서 이어서 날아간다 */
   document.body.append(g);
   return g.animate([{ translate: '0 0', scale: 1, opacity: 1 },
     { translate: `${b.left + b.width / 2 - a.left - a.width / 2}px ${b.top + b.height / 2 - a.top - a.height / 2}px`, scale: .18, opacity: .2 }],
     { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.finally(() => g.remove());
 }
 function bump(id) {
-  if (!calm.matches) row(id).animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
+  if (!calm.matches) rowOf(id).animate([{ scale: 1 }, { scale: 1.08 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
 }
 function moveCard(cid, fid, from) {
   const c = cards.find(x => x.id === cid), target = fid === 'inbox' ? null : fid;
   picked = null;
   if (fid === 'recent' || c.folder === target) { say(HINT); paint(); return settle(); }
-  const src = from || tiles.get(cid), flying = fly(src, row(fid));
+  const src = from || tiles.get(cid), flying = fly(src, rowOf(fid));
   c.folder = target;
   mark_('card');
   paint();
@@ -177,7 +177,7 @@ const hide = () => { coach.classList.remove('show'); $$('.goal', win).forEach(n 
 function settle(ms = 460) {
   clearTimeout(guideT); clearTimeout(endT);
   hide();
-  if (!demoing) guideT = setTimeout(guide, calm.matches ? 0 : ms);
+  if (!demoing && !handy.matches) guideT = setTimeout(guide, calm.matches ? 0 : ms);
 }
 const rowOf = id => $(`.fd-row[data-f="${id}"]`, rail.parentElement);
 const cardOf = c => tiles.get(c.id);
@@ -222,7 +222,7 @@ function guide() {
   if (demoing || press?.moved || EndCue.on(wrap)) return;
   const s = step();
   if (!s) {                                   /* 안내가 다 끝남: 마지막 결과를 잠깐 본 뒤 끝 안내 */
-    if (done.card) { clearTimeout(endT); endT = setTimeout(() => { EndCue.show(wrap, restart); win.inert = true; }, 900); }
+    if (done.card) { clearTimeout(endT); endT = setTimeout(() => { EndCue.show(wrap, restart); win.inert = true; showT = setTimeout(autoShow, 3000); }, 900); }
     return;
   }
   const [node, msg, where, goal] = s;
@@ -450,7 +450,10 @@ win.addEventListener('keydown', e => { if (e.key === 'Escape' && picked) pickCar
 /* ── 저절로 보여 주기: 끝나거나 손대면 처음 모습으로 돌아가 직접 해 보기 ── */
 let run = 0;
 const chips = $$('#fdChips button');
-const mark = i => chips.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+const mark = i => {
+  chips.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  if (i >= 0) $('#fdNow').textContent = chips[i].textContent;   /* 폰: 지금 보여 주는 것 */
+};
 const wait = async (ms, id) => { await new Promise(r => setTimeout(r, calm.matches ? 0 : ms)); if (id !== run) throw 0; };
 function stopDemo() { run++; demoing = false; mark(-1); }
 /* 처음 보일 때: 손가락이 네 번째 메모를 「여행」 폴더에 넣어 보인 뒤, 말풍선이 시작된다 */
@@ -486,7 +489,26 @@ function handShow() {
   }, clean);
   if (handDemo) handDemo.done.then(ok => { if (ok) clean(); });
 }
-function unend() { clearTimeout(endT); EndCue.hide(wrap); win.inert = false; }
+function unend() { clearTimeout(endT); clearTimeout(showT); EndCue.hide(wrap); win.inert = false; }
+let showT = 0, auto = false, wrapSeen = false;
+new IntersectionObserver(es => { wrapSeen = es[0].isIntersecting; }, { threshold: .4 }).observe(wrap);
+const forget = () => Object.keys(done).forEach(k => delete done[k]);
+async function autoShow() {
+  if (calm.matches) return;
+  auto = true;
+  while (auto) {
+    if (!wrapSeen || document.hidden) { await new Promise(r => setTimeout(r, 300)); continue; }
+    forget();
+    /* 앞 장면이 흐려진 뒤 처음 모습으로 바뀌고 다시 떠오른다 */
+    const out = win.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 360, easing: 'ease', fill: 'forwards' });
+    await out.finished;
+    if (!auto) return out.cancel();
+    const round = play([0, 1, 2, 3]);   /* 처음 모습으로 되돌리는 것까지는 바로 일어난다 */
+    out.cancel();
+    win.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 440, easing: 'ease-out' });
+    if (!(await round)) return;
+  }
+}
 function reset() {
   folders = [{ id: 'trip', name: '여행', parent: null }, { id: 'work', name: '업무', parent: null }];
   cards = CARDS.map(([id, t, text, color, folder]) => ({ id, title: t, text, color, folder }));
@@ -514,18 +536,21 @@ async function play(list) {
   reset();
   try {
     for (const i of list) { mark(i); await wait(700, id); await acts[i](id); await wait(1700, id); }
-  } catch { return; }
+  } catch { return false; }
+  if (auto) { demoing = false; mark(-1); return true; }   /* 되풀이 중에는 끝 장면을 둔 채 다음 바퀴에서 부드럽게 바꾼다 */
   demoing = false;
   mark(-1);
   reset();
   say('이제 직접 해 보세요.');
   settle();
+  return true;
 }
 chips.forEach((b, i) => b.addEventListener('click', () => {
+  auto = false;
   play([i]);
-  if (handy.matches) wrap.scrollIntoView({ block: 'center', behavior: calm.matches ? 'instant' : 'smooth' });   /* 폰: 단추 아래 그림까지 */
 }));
 function restart() {
+  auto = false;
   handDemo?.cancel(); unend();
   stopDemo();
   Object.keys(done).forEach(k => delete done[k]);
@@ -537,6 +562,7 @@ $('#fdReset').addEventListener('click', restart);
 let used = false;
 const takeOver = e => {
   used = true;
+  if (auto) { auto = false; forget(); if (!demoing) { reset(); settle(); } }
   if (!demoing) return;
   stopDemo(); reset(); settle();
   /* 보여 주던 중에 누른 것은 멈추는 데만 쓴다 */
@@ -546,7 +572,77 @@ win.addEventListener('pointerdown', takeOver, true);
 win.addEventListener('keydown', takeOver, true);
 reset();
 settle();
-if (!calm.matches) {
+/* 휴대폰 폭: 네 가지를 손가락이 차례로 보여 주며 되풀이한다. 위의 이름표는 지금 무엇인지 알려 주는 표시 */
+/* 손가락에 붙어 따라오는 조각. 페이지를 밀어도 같이 가도록 그림 안(wrap)에 둔다 */
+let carried = null;
+function pickUp(node) {
+  const a = node.getBoundingClientRect(), w = wrap.getBoundingClientRect(), g = node.cloneNode(true);
+  g.classList.add('fd-ghost', 'in-wrap'); g.classList.remove('held', 'picked', 'on', 'goal', 'over');
+  Object.assign(g.style, { left: a.left - w.left + 'px', top: a.top - w.top + 'px', width: a.width + 'px', height: a.height + 'px' });
+  wrap.append(g);
+  node.classList.add('held');
+  return carried = g;
+}
+function putDown() {
+  if (carried) carried.remove();
+  carried = null;
+  $$('.held, .over', win).forEach(n => n.classList.remove('held', 'over'));
+}
+/* from 을 집어 to 위까지 끌고 간다. over(k)는 가는 동안 불린다 */
+async function dragTo(h, from, to, over) {
+  await h.move(from);
+  h.down(); const g = pickUp(from); await h.wait(150);
+  const a = h.point(from), b = h.point(to);
+  const shrink = from.classList.contains('fd-card') && to.classList.contains('fd-row');
+  await h.slide(b, 750, (p, k) => { g.style.translate = `${p[0] - a[0]}px ${p[1] - a[1]}px`; if (shrink) g.style.scale = 1 - .45 * Math.min(1, k * 1.6); if (over) over(k); });
+  h.up();
+  return g;
+}
+async function phoneFolder(h) {
+  for (;;) {
+    demoing = true; mark(-1); putDown(); reset(); hide(); mark(0);
+    await h.wait(250);
+    /* 메모를 끌어 「여행」에 넣기 */
+    const card = tiles.get('b'), trip = rowOf('trip');
+    const g1 = await dragTo(h, card, trip, k => trip.classList.toggle('over', k > .8));
+    moveCard('b', 'trip', g1); putDown(); await h.wait(450);
+    mark(1);
+    await h.tap(add); createFolder('영수증'); await h.wait(450);
+    await h.tap(rowOf('inbox')); go('inbox'); await h.wait(200);
+    /* 폴더를 끌어 다른 폴더 안에 */
+    mark(2);
+    folders.push({ id: 'gn', name: '강릉', parent: null }); paint(); await h.wait(420);
+    const g2 = await dragTo(h, rows.get('gn'), rows.get('trip'), k => rows.get('trip').classList.toggle('over', k > .8));
+    const at = g2.getBoundingClientRect();
+    putDown(); placeFolder('gn', 'trip');
+    const node = rows.get('gn');
+    settleNow(node);
+    const now = node.getBoundingClientRect();
+    node.animate([{ translate: `${at.left - now.left}px ${at.top - now.top}px` }, { translate: '0 0' }], { duration: 420, easing: EASE });
+    await h.wait(500);
+    /* 메모 순서: 지나가면 다른 메모가 비켜 준다 */
+    mark(3);
+    const moving = tiles.get('f');
+    let swapped = false;
+    const g3 = await dragTo(h, moving, tiles.get('d'), k => {
+      if (swapped || k < .6) return;
+      swapped = true;
+      const i = cards.findIndex(c => c.id === 'f'), j = cards.findIndex(c => c.id === 'd');
+      cards.splice(j, 0, cards.splice(i, 1)[0]); paint();
+    });
+    settleNow(moving);
+    const slot = moving.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+    const to = `${slot.left - w.left - parseFloat(g3.style.left)}px ${slot.top - w.top - parseFloat(g3.style.top)}px`;
+    await g3.animate([{ translate: g3.style.translate }, { translate: to }], { duration: 260, easing: EASE, fill: 'forwards' }).finished;
+    putDown(); say('메모 순서를 바꿨어요.');
+    await h.wait(150); h.hide(); await h.wait(1100);
+  }
+}
+if (handy.matches) {
+  wrap.inert = true; $('#fdChips').inert = true;
+  if (!calm.matches) Tour.make(wrap, phoneFolder).play();
+  else $('#fdNow').hidden = true;
+} else if (!calm.matches) {
   const io = new IntersectionObserver(es => {
     if (!es[0].isIntersecting) return;
     io.disconnect();

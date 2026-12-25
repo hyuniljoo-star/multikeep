@@ -21,6 +21,7 @@ function show(host, again) {
   el.className = 'ec';
   el.setAttribute('role', 'status');
   el.innerHTML = HTML;
+  if (matchMedia('(max-width: 640px)').matches) el.querySelector('.ec-again').lastChild.textContent = '다시 보기';
   el.querySelector('.ec-again').addEventListener('click', () => { hide(host); again(); });
   host.append(el);
   live.set(host, el);

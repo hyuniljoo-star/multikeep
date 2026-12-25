@@ -8,6 +8,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 function player(root, scenes) {
   const chips = $$('.scene-list button', root), now = $('.now', root), toggle = $('.play', root);
   let i = 0, run = 0, paused = false, seen = false;
+  const phone = matchMedia('(max-width: 640px)').matches;
   const wait = async (ms, id) => {
     let left = ms;
     while (left > 0) {
@@ -26,7 +27,8 @@ function player(root, scenes) {
         if (calm.matches) { s.draw(async () => {}, true); return; }
         const started = Date.now();
         await s.draw(ms => wait(ms, id), false);
-        await wait(Math.max(0, s.ms - (Date.now() - started)), id);
+        /* 폰의 메모 꾸미기는 다음 것으로 바로 넘어간다 */
+        if (!(phone && root.id === 'memo')) await wait(Math.max(0, s.ms - (Date.now() - started)), id);
       }
     } catch { /* 다른 단계로 넘어감 */ }
   }
@@ -35,9 +37,9 @@ function player(root, scenes) {
   toggle.hidden = calm.matches;
   let started = false;
   new IntersectionObserver(es => {
-    seen = es[0].isIntersecting;
+    seen = es[0].isIntersecting && (!phone || es[0].intersectionRatio >= .6);
     if (seen && !started) { started = true; play(0); }
-  }, { threshold: .4 }).observe($('.demo', root));
+  }, { threshold: phone ? [0, .6] : .4 }).observe($('.demo', root));
   scenes[0].draw(async () => {}, true, true);
 }
 
@@ -124,7 +126,7 @@ async function annotate(deco, word, sel, fromLeft, still) {
   const dir = fromLeft ? -1 : 1;
   let lx, ly, ax, ay, tx, ty;
   if (!deco.classList.contains('ink-below')) { /* 넓을 때: 줄 옆에서 */
-    tx = fromLeft ? rl + 11 : rl + rw - 11;
+    tx = fromLeft ? rl - 3 : rl + rw + 3;
     ty = rt + rh / 2;
     lx = fromLeft ? Math.max(14, rl - 94 - hw) : Math.min(W - hw - 14, rl + rw + 94);
     ly = ty - hh / 2 + 4;
@@ -132,9 +134,9 @@ async function annotate(deco, word, sel, fromLeft, still) {
     ay = ly + hh / 2 - 3;
   } else { /* 좁을 때: 줄 아래에서 */
     tx = rl + rw / 2 + dir * rw * .22;
-    ty = rt + rh - 9;
+    ty = rt + rh + 3;
     lx = Math.max(14, Math.min(W - hw - 14, tx + dir * 70 - (fromLeft ? hw : 0)));
-    ly = rt + rh + 20;
+    ly = rt + rh + 30;
     ax = fromLeft ? lx + hw + 7 : lx - 7;
     ay = ly + hh / 2 - 2;
   }
@@ -182,18 +184,20 @@ if (deco) {
       annotate(deco, '형광펜', '.t-hl', true, still);
       if (still) return marks(2);
       marks(0); await wait(500); marks(1); await wait(900); marks(2);
+      if (innerWidth <= 640) await wait(600);   /* 화살표가 다 그려질 만큼만 */
     } },
     { name: '글꼴', ms: 4200, async draw(wait, still) {
       tool(2); color('yellow'); marks(2); attach(0);
       annotate(deco, '글꼴', '.t-font', false, still);
       for (const f of still ? ['gungsuh'] : fonts) { font(f); await wait(850); }
     } },
-    { name: '이미지 붙이기', ms: 4200, async draw(wait, still) {
+    { name: '이미지 첨부', ms: 4200, async draw(wait, still) {
       tool(3); color('yellow'); marks(2); font('');
       annotate(deco, '이미지', '.t-img', false, still);
       if (still) return attach(10);
       attach(0);
       for (let n = 1; n <= 10; n++) { await wait(n < 4 ? 420 : 190); attach(n); }
+      if (innerWidth <= 640) await wait(700);   /* 열 장이 다 붙은 모습은 잠깐 보이고 넘어간다 */
     } },
   ]);
 }

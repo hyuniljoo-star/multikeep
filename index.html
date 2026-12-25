@@ -38,7 +38,7 @@
     </nav>
     <div class="mnav" id="mnav">
       <button type="button" class="mnav-btn" id="mnavBtn" aria-expanded="false" aria-controls="mnavPop" aria-label="메뉴"><i></i></button>
-      <nav class="feat-pop" id="mnavPop" aria-label="바로 가기"><div class="feat-card"><a href="#folder"><b>폴더 정리</b><small>폴더 안에 폴더까지</small></a><a href="#use"><b>바로 적기</b><small>쓰던 화면 위에서</small></a><a href="#phone"><b>이어 쓰기 <span class="pro">Pro</span></b><small>휴대폰에서 PC로</small></a><a href="#memo"><b>메모 꾸미기</b><small>색·형광펜·글꼴·이미지</small></a><a href="#ai"><b>AI 정리</b><small>요약·할 일</small></a><a href="#more"><b>더 많은 기능</b><small>PDF·글자 복사·검색</small></a><p><a href="#pin">붙여 두기</a><a href="#safe">보안</a><a href="#price">요금</a><a href="#faq">궁금해요</a></p></div></nav>
+      <nav class="feat-pop" id="mnavPop" aria-label="바로 가기"><div class="feat-card"><a href="#pin"><b>붙여 두기</b><small>바탕화면·홈 화면</small></a><a href="#folder"><b>폴더 정리</b><small>폴더 안에 폴더까지</small></a><a href="#use"><b>바로 적기</b><small>쓰던 화면 위에서</small></a><a href="#memo"><b>메모 꾸미기</b><small>색·형광펜·글꼴·이미지</small></a><a href="#ai"><b>AI 정리</b><small>요약·할 일</small></a><a href="#phone"><b>이어 쓰기 <span class="pro">Pro</span></b><small>휴대폰에서 PC로</small></a><a href="#more"><b>더 많은 기능</b><small>PDF·글자 복사·검색</small></a><a class="m-sec" href="#safe"><b>보안</b><small>내 기기와 내 클라우드</small></a><a class="m-sec" href="#price"><b>요금</b><small>무료·Pro</small></a><a class="m-sec" href="#faq"><b>궁금해요</b><small>자주 묻는 것</small></a></div></nav>
     </div>
   </div>
 </header>
@@ -49,7 +49,7 @@
 <section class="hero">
   <div class="wrap hero-head">
     <h1><span class="line">보던 화면 옆에,</span> <span class="line"><em>메모 서랍</em> 하나.</span></h1>
-    <p class="lead">PC에서 바로 적고 바탕화면에 붙인 뒤, 휴대폰에서 이어&nbsp;써요.</p>
+    <p class="lead"><span class="no-ph">PC에서 바로 적고 바탕화면에 붙인 뒤, 휴대폰에서 이어&nbsp;써요.</span><span class="in-ph">PC에서도 휴대폰에서도 바로 적어요.</span></p>
     <div class="hero-row">
       <div class="hero-act">
         <a class="btn btn-primary" href="#get">출시 소식 보기</a>
@@ -64,6 +64,7 @@
     <div class="stage-box">
     <div class="stage" id="stage">
       <!-- PC 화면 -->
+      <p class="dev-label" aria-hidden="true">PC에서</p>
       <div class="pc">
         <div class="screen" id="screen">
           <div class="doc" aria-hidden="true">
@@ -123,6 +124,8 @@
       </div>
 
       <!-- 휴대폰 -->
+      <p class="dev-label" aria-hidden="true">휴대폰에서</p>
+      <div class="ph-box" id="phBox">
       <div class="phone" id="phoneMock">
         <div class="ph-screen">
           <div class="ph-status"><span>2:14</span><span>●●●</span></div>
@@ -168,6 +171,8 @@
           </div>
           <div class="arrived" id="arrived" role="status" aria-live="polite">휴대폰에 도착</div>
         </div>
+      </div>
+
       </div>
 
       <span class="ripple" id="ripple" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -262,9 +267,9 @@
     <div class="fd-side-text">
     <header class="sec-head rv">
       <h2>폴더로 관리하세요</h2>
-      <p>메모도 이미지도 폴더에 담고, 폴더 안에 폴더를 만들어요. PC와 휴대폰 모두 돼요.</p>
     </header>
     <div class="fd-chips rv" id="fdChips"><button type="button" aria-pressed="false">메모 옮기기</button><button type="button" aria-pressed="false">폴더 만들기</button><button type="button" aria-pressed="false">폴더 안에 넣기</button><button type="button" aria-pressed="false">순서 바꾸기</button></div>
+    <p class="fd-now" id="fdNow" aria-hidden="true">메모 옮기기</p>
     </div>
     <div class="fd-wrap rv" id="fdWrap">
     <div class="fd" id="fd">
@@ -291,7 +296,6 @@
   <div class="wrap">
     <header class="sec-head rv">
       <h2>열고, 적고, 다시 접으면 끝.</h2>
-      <p>창을 옮기거나 화면을 전환할 필요 없어요. 쓰던 화면 위에서 바로 적어요.</p>
     </header>
 
     <div class="use-grid">
@@ -310,7 +314,8 @@
               <div class="dg-bar"><i></i><i></i><i></i>메시지 · 친구<button type="button" class="dg-clear">비우기</button></div>
               <div class="dg-chat">
                 <div class="dg-file"><img src="assets/sea.jpg" alt=""><span>경포호.png</span></div>
-                <div class="dg-input"><span class="dg-text">체크인 오후 3시</span></div>
+                <div class="dg-msg"><small>✓ 전송 완료</small><span>체크인 오후 3시</span></div>
+                <div class="dg-input"><span class="dg-text">체크인 오후 3시</span><button type="button" class="dg-send">전송</button></div>
               </div>
             </div>
             <div class="dg-ghost dg-g1"><img src="assets/sea.jpg" alt=""></div>
@@ -336,7 +341,7 @@
     <header class="show-text rv">
       <h2>보기 좋게 적어 두세요.</h2>
       <p>색과 형광펜, 글꼴을 고르고 이미지는 10장까지 붙여요.</p>
-      <ul class="scene-list"><li><button type="button">메모 색</button></li><li><button type="button">형광펜</button></li><li><button type="button">글꼴</button></li><li><button type="button">이미지 붙이기</button></li></ul>
+      <ul class="scene-list"><li><button type="button">메모 색</button></li><li><button type="button">형광펜</button></li><li><button type="button">글꼴</button></li><li><button type="button">이미지 첨부</button></li></ul>
     </header>
     <div class="demo demo-memo rv" id="deco">
       <p class="now" aria-hidden="true">메모 색</p>
@@ -355,7 +360,7 @@
         <div class="tool t-color on"><i data-c="yellow"></i><i data-c="pink"></i><i data-c="blue"></i><i data-c="green"></i><i data-c="purple"></i><i data-c="gray"></i></div>
         <div class="tool t-hl"><i style="background:#ffe66d"></i><i style="background:#ffbb7c"></i><i style="background:#ff9aa2"></i><i style="background:#f6a6df"></i><i style="background:#d7b7ff"></i><i style="background:#a6c9ff"></i><i style="background:#8ee0e9"></i><i style="background:#a8e6a1"></i><i style="background:#c7df81"></i><i style="background:#c9c9c9"></i></div>
         <div class="tool t-font"><span data-f="malgun">맑은 고딕</span><span data-f="batang">바탕</span><span data-f="gungsuh">궁서</span><span data-f="gulim">굴림</span></div>
-        <div class="tool t-img"><span>📎 이미지 붙이기</span></div>
+        <div class="tool t-img"><span>📎 이미지 첨부</span></div>
       </div>
     </div>
   </div>
@@ -366,9 +371,7 @@
   <div class="wrap show-grid flip">
     <header class="show-text rv">
       <h2>적어 둔 메모,<br>AI가 정리해요.</h2>
-      <p>원문은 언제든 다시 볼 수 있어요.</p>
       <ul class="scene-list"><li><button type="button">요약하기</button></li><li><button type="button">번역하기</button></li><li><button type="button">문장 다듬기</button></li><li><button type="button">AI에게 요청하기</button></li></ul>
-      <p class="ai-facts">처음 1,000크레딧 · Pro 매달 5,000 · 평생 매달 1,500<br>구글 로그인 후 사용해요. AI를 쓸 때만 그 메모 글을 AI 회사로 보내요.</p>
     </header>
     <div class="demo demo-ai rv" id="aiDemo">
       <p class="now" aria-hidden="true">요약하기</p>
@@ -382,13 +385,12 @@
           <div class="ai-views" data-view="menu">
             <div class="ai-menu">
               <b class="ai-head">AI로 메모 정리<span>✕</span></b>
-              <span data-k="title">제목 만들기<small>약 2</small></span>
-              <span data-k="summary">요약하기<small>약 9</small></span>
-              <span data-k="tasks">할 일 뽑기<small>약 6</small></span>
-              <span data-k="translate">영어로 번역하기<small>약 4 ⌄</small></span>
-              <span data-k="polish">문장 다듬기<small>약 24</small></span>
+              <span data-k="title">제목 만들기</span>
+              <span data-k="summary">요약하기</span>
+              <span data-k="tasks">할 일 뽑기</span>
+              <span data-k="translate">영어로 번역하기<small>⌄</small></span>
+              <span data-k="polish">문장 다듬기</span>
               <span data-k="custom">AI에게 요청하기<small>›</small></span>
-              <em>남은 크레딧<b>1,000</b></em>
             </div>
             <div class="ai-langs">
               <b class="ai-head">번역할 언어<span>✕</span></b>
@@ -410,9 +412,8 @@
 <section class="sec" id="phone">
   <div class="wrap">
     <header class="sec-head rv">
-      <h2>자리에서 일어나도 이어져요. <span class="pro">Pro</span></h2>
+      <h2>휴대폰에 담고, PC에서 바로 써요. <span class="pro">Pro</span></h2>
       <p class="nochat"><b>더 이상 나에게 채팅을 보낼 필요 없어요.</b><br>휴대폰에서 「공유」로 저장하면 PC에서 바로 이어 써요.</p>
-      <p>내 구글 드라이브·원드라이브·드롭박스로 연결해요. 새 기기는 QR 스캔 한 번(안 되면 6자리 번호)이면 끝나요.</p>
     </header>
 
     <div class="flow rv" id="flow">
@@ -437,7 +438,7 @@
 <section class="sec" id="more">
   <div class="wrap">
     <header class="sec-head rv">
-      <h2>모아 두면, 이런 것도 돼요.</h2>
+      <h2>이런 것도 다 가능해요.</h2>
     </header>
 
     <div class="extras">
@@ -530,7 +531,7 @@
           <li>메모·체크 합쳐서 100개 <small>(최대 10개 추가 가능, 총 110개)</small></li>
           <li>이미지 100장 <small>(최대 10장 추가 가능, 총 110장)</small></li>
           <li>PDF 최대 20쪽(워터마크 포함)</li>
-          <li>AI 크레딧 처음 1,000</li>
+          <li>AI 정리</li>
           <li>앱 잠금</li>
           <li class="no">동기화는 Pro</li>
         </ul>
@@ -547,9 +548,9 @@
           <li>메모·체크 무제한</li>
           <li>이미지 무제한</li>
           <li>PDF 최대 300쪽 (워터마크 없음)</li>
-          <li>AI 크레딧 매달 <span id="aiCredit">5,000</span></li>
+          <li>AI 정리</li>
           <li>앱 잠금</li>
-          <li><b>기기 간 동기화</b></li>
+          <li><b>기기 간 동기화 (연결 대수 제한)</b></li>
         </ul>
         <button class="btn btn-primary" type="button" disabled>결제 준비 중</button>
       </article>
@@ -605,6 +606,7 @@
 
 <script src="hand.js"></script>
 <script src="endcue.js"></script>
+<script src="tour.js"></script>
 <script src="app.js"></script>
 <script src="anim.js"></script>
 <script src="flow.js"></script>

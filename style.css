@@ -1257,16 +1257,7 @@ kbd{font:700 12px/1 ui-monospace,Consolas,monospace;display:inline-block;min-wid
 @media (max-width:640px){
   .no-ph{display:none}.in-ph{display:inline}
 
-  /* 첫 화면: PC 와 휴대폰을 겹치지 않고 번갈아 크게. 높이는 그대로 */
-  #stage{height:440px}
-  #stage .pc{position:absolute;inset:0;width:100%;height:100%;transition:opacity .45s ease .22s,scale .7s var(--out) .22s,visibility 0s}
-  #stage .phone{position:absolute;left:calc(50% - 73px);top:calc(50% - 146px);bottom:auto;width:146px;height:292px;rotate:0deg;translate:0 0;scale:1.4;opacity:0;visibility:hidden;box-shadow:0 18px 30px -16px rgba(23,26,44,.55);transition:opacity .28s ease,scale .5s var(--out),transform .7s var(--out),box-shadow .6s var(--out),visibility 0s .28s}
-  #stage.show-ph .pc{opacity:0;scale:.94;visibility:hidden;transition:opacity .28s ease,scale .5s var(--out),visibility 0s .28s}
-  #stage.show-ph .phone{opacity:1;visibility:visible;scale:1.47;transition:opacity .45s ease .22s,scale .7s var(--out) .22s,transform .7s var(--out),box-shadow .6s var(--out),visibility 0s}
-  #stage .phone.hl{box-shadow:0 0 0 3px #fff,0 0 22px 10px #fff,0 0 46px 20px rgba(96,110,190,.5)}
-
   /* 끌어다 놓기: 첫 터치부터 끌리게 */
-  .dg-img,.dg-memo{touch-action:none;-webkit-touch-callout:none}
   .dg-cur.dg-finger{width:36px;height:43px;margin:-4px 0 0 -14px}
   .dg-hint{transition:opacity .3s}
   .dg-box.carry .dg-hint{opacity:0}
@@ -1289,12 +1280,122 @@ kbd{font:700 12px/1 ui-monospace,Consolas,monospace;display:inline-block;min-wid
   .ex-edit .ex-art{height:136px}
   .sf-rows li{padding:14px 0}
 
-  /* 메모 꾸미기·AI: 고르는 단추를 보이고 그림은 낮게 */
-  .scene-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:300px;margin:14px auto 0}
-  .scene-list li,.scene-list button{width:100%}
-  .scene-list button{justify-content:center;white-space:nowrap}
-  .demo .now,.demo-memo .ink,.demo-memo .hand{display:none}
-  .demo{height:380px}
-  .demo.demo-memo,.demo.demo-memo.ink-below{height:392px;padding-bottom:12px}
+  /* 메모 꾸미기·AI: 고르는 칸 없이 그림 안의 이름표만 */
+
 }
-@media (max-width:640px){ #stage .drawer{width:min(318px,76%)} }
+
+/* ── 22차: 휴대폰 폭은 보기만 ── */
+.dev-label{display:none}
+.ph-box{display:contents}
+.tr-hand{position:absolute;left:0;top:0;z-index:30;width:40px;height:48px;pointer-events:none;opacity:0;transition:translate .65s cubic-bezier(.45,0,.2,1),opacity .3s}
+.tr-hand.on{opacity:1}
+.tr-hand svg{display:block;overflow:visible;transform-origin:15px 4px;rotate:-14deg;transition:scale .18s;filter:drop-shadow(0 6px 8px rgba(20,18,50,.38))}
+.tr-hand.down svg{scale:.84}
+@media (max-width:640px){
+  #stage{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;height:auto;gap:0;pointer-events:none}
+  #stage .dev-label{display:block;align-self:center;height:30px;line-height:30px;padding:0 16px;margin:0 0 10px;border-radius:99px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700}
+  #stage .pc{position:relative;width:100%;height:410px;flex:none;margin-bottom:28px}
+  #stage .drawer{width:min(318px,76%)}
+  .ph-box{display:block;position:relative;height:430px}
+  #stage .phone{position:absolute;left:calc(50% - 73px);top:calc(50% - 146px);bottom:auto;width:146px;height:292px;rotate:0deg;translate:0 0;scale:1.44;opacity:1;visibility:visible;transform:none;box-shadow:0 18px 30px -16px rgba(23,26,44,.55)}
+  #stage .ec{pointer-events:auto;inset:-6px}
+  #stage .ec-b,#stage .ec-drop{display:none}
+  #stage .ec-a{font-size:30px;margin-top:0}
+  .ph-take,.ph-pdf,.w-voice,.ph-panel>p:nth-of-type(2){display:none}
+  .stepcue,.auto-ctl{display:none}
+  #stage .coach,.ripple,.arrived{display:none}
+
+  /* 만지는 체험 없음: 그림은 눌리지 않고, 손가락으로 밀면 페이지가 넘어간다 */
+  .desk,.home,.fd-wrap,.dg-box,.fl-row{pointer-events:none}
+  .dg-hint,.dg-clear,#fdReset,.coach.fd-coach,.home .tap,.demo .play{display:none}
+}
+
+.fd-now{display:none}
+@media (max-width:640px){
+  #fdChips{display:none}
+  .fd-now{display:block;width:max-content;height:30px;line-height:30px;padding:0 16px;margin:0 auto 10px;border-radius:99px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700}
+  .fd-now[hidden]{display:none}
+  /* 3. 요금: 설명 줄과 고르기 칸 사이 */
+  #seg{margin-top:0}
+}
+
+/* ── 22차 보완: 휴대폰 폭 ── */
+@media (max-width:640px){
+  #phoneMock .ck-ic{display:none}
+  /* 캡처 즉시 편집: 다른 카드처럼 그림 왼쪽, 설명 오른쪽 */
+  .ex-edit{grid-template-columns:104px 1fr;row-gap:0}
+  .ex-edit .ex-art{grid-row:span 2;height:104px}
+  /* 요금: 무료가 위 */
+  .plan-pro{order:0}
+  .plan #seg{width:100%;grid-template-columns:repeat(3,1fr);margin:14px 0 16px}
+  .plan #seg .seg-pill{width:calc((100% - 10px) / 3)}
+  /* 메뉴: 페이지 순서대로 한 줄씩, 이름만 */
+  .mnav .feat-pop{width:min(240px,100%)}
+  .mnav .feat-card{grid-template-columns:1fr;gap:0;padding:6px}
+  .mnav .feat-card>a{display:flex;align-items:center;height:44px;padding:0 14px}
+  .mnav .feat-card small{display:none}
+  .mnav .feat-card b{font-size:15px}
+  .mnav .feat-card .pro{margin-left:4px}
+  .mnav .feat-card>a[href="#safe"]{margin-top:13px;position:relative}
+  .mnav .feat-card>a[href="#safe"]::before{content:"";position:absolute;left:10px;right:10px;top:-7px;height:1px;background:var(--line)}
+}
+
+/* ── 22차 보완 3 ── */
+.fd-ghost.in-wrap{position:absolute!important}
+/* 끌어다 놓기: 전송 */
+.dg-box{min-height:360px}
+.dg-win{height:188px}
+.dg-file img{width:42px;height:30px}
+.dg-input{justify-content:space-between;gap:8px;padding-right:5px}
+.dg-send{flex:none;height:28px;padding:0 13px;border-radius:8px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;transition:transform .18s,filter .18s}
+.dg-send.press{transform:scale(.9);filter:brightness(.85)}
+.dg-msg{display:flex;align-items:flex-end;gap:6px;height:0;margin-top:-8px;opacity:0;overflow:hidden;translate:0 8px;transition:height .35s var(--out),margin .35s var(--out),opacity .3s,translate .35s var(--out)}
+.dg-msg small{font-size:10.5px;font-weight:700;color:var(--ink-3);line-height:1.8}
+.dg-msg span{padding:5px 11px;border-radius:12px;background:var(--brand-soft);font-size:12px;font-weight:700;line-height:18px}
+.dg-box.mailed .dg-msg{height:28px;margin-top:0;opacity:1;translate:0 0}
+.dg-box.mailed:not(.got2) .dg-msg span{display:none}
+.dg-box.mailed:not(.got2) .dg-msg{height:18px}
+.dg-box .dg-text{white-space:nowrap}
+.dg-box.mailed .dg-text{opacity:0;transition-duration:.15s}
+@media (max-width:640px){
+  /* 메모 꾸미기: 샘플 메모지 높이 80% */
+  .demo.demo-memo.ink-below{height:472px}
+}
+/* 끌려가는 조각은 손가락 아래에 */
+.fd-ghost.in-wrap{z-index:20}
+@media (max-width:640px){
+  /* 낮아진 메모지에 이미지 열 장이 다 보이게 */
+  .demo-memo .pm-body{height:112px;padding-top:4px}
+  .demo-memo .pm-body p{line-height:1.9}
+  .demo-memo .attach{padding:8px 14px 12px}
+}
+
+/* ── 22차 보완 4: 휴대폰 폭의 「이어져요」 한 장씩 ── */
+.fs-group{width:max-content;margin:16px auto 12px;padding:0 16px;height:30px;line-height:30px;border-radius:99px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700}
+.fl-row.fs-stage{display:grid;grid-template-columns:minmax(0,1fr);gap:0;overflow:hidden;margin:0 -12px;padding:6px 0}
+.fl-row.fs-stage li{grid-area:1/1;padding:0 14px;gap:10px;opacity:0;translate:64px 0;cursor:default}
+.fl-row.fs-stage li::before{display:none}
+.fl-row.fs-stage li.fs-on{opacity:1;translate:0 0;transition:opacity .5s ease,translate .6s cubic-bezier(.22,1,.36,1)}
+.fl-row.fs-stage li.fs-out{opacity:0;translate:-64px 0;transition:opacity .45s ease,translate .55s cubic-bezier(.4,0,.6,1)}
+.fl-row.fs-stage .fl-art{height:236px;border-radius:18px}
+.fl-row.fs-stage .fl-art svg{padding:8px}
+.fl-row.fs-stage li.cur .fl-art{transform:none}
+.fl-row.fs-stage em{margin-top:4px;font-size:12.5px;padding:3px 12px}
+.fs-t{font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.35}
+.fs-d{font-size:15px;color:var(--ink-2);line-height:1.55;min-height:24px;text-wrap:balance}
+.fs-t i,.fs-d i{display:inline-block;font-style:normal}
+.fl-row.fs-stage .fs-t kbd{font-size:15px;padding:5px 8px 4px;vertical-align:2px}
+.fs-stage li.fs-on .fs-t i,.fs-stage li.fs-on .fs-d i,.fs-stage li.fs-out .fs-t i,.fs-stage li.fs-out .fs-d i{animation:fsUp .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.25s + var(--i) * .07s)}
+.fs-stage li.fs-on .fs-d i,.fs-stage li.fs-out .fs-d i{animation-delay:calc(.55s + var(--i) * .07s)}
+@keyframes fsUp{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.fs-dots{display:flex;justify-content:center;gap:7px;margin-top:14px}
+.fs-dots i{width:8px;height:8px;border-radius:99px;background:#d4d1e2;transition:width .4s var(--out),background-color .4s}
+.fs-dots i.on{width:24px;background:var(--brand)}
+
+/* 22차 보완 5: 쓸어서 다시 보기 */
+.fl-row.fs-stage{pointer-events:auto;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.fl-row.fs-stage li{pointer-events:none}
+.fl-row.fs-stage li.fs-on{pointer-events:auto}
+.fl-row.fs-stage.fs-rev li{translate:-64px 0}
+.fl-row.fs-stage.fs-rev li.fs-on{translate:0 0}
+.fl-row.fs-stage.fs-rev li.fs-out{translate:64px 0}
