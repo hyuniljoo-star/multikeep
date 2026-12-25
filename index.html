@@ -3,40 +3,612 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="description" content="MultiKeep은 이미지, 메모, 체크리스트를 정리하고 Google Drive로 Windows PC와 Android 휴대폰 사이에서 동기화하는 개인 보관함입니다.">
-<title>MultiKeep — PC와 휴대폰을 잇는 나의 보관함</title>
-<link rel="icon" href="logo.png" type="image/png">
-<style>
-:root{color-scheme:light dark;--bg:#f4f7fb;--surface:#fff;--ink:#182b43;--sub:#4c6078;--line:#d8e2ee;--accent:#2459b5;--button:#2459b5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.8 "Malgun Gothic","Segoe UI",system-ui,sans-serif}
-main{max-width:850px;margin:auto;padding:32px 24px 48px}header{display:flex;align-items:center;gap:12px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:28px}header img{width:52px;height:52px;flex:none}.brand{font-size:1.6rem;font-weight:750;text-decoration:none;color:var(--ink)}.platforms{margin-left:auto;color:var(--sub);font-size:.9rem}
-h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.35;letter-spacing:-.04em;margin:0 0 18px}h2{font-size:1.2rem;margin:0 0 12px}h3{font-size:1rem;margin:18px 0 8px}p{margin:0 0 14px}
-a{color:var(--accent);text-underline-offset:4px;overflow-wrap:anywhere}a:focus-visible{outline:3px solid var(--accent);outline-offset:5px}code{font-size:.94em;overflow-wrap:anywhere}.date,.note{color:var(--sub)}
-section{scroll-margin-top:20px}section>:last-child{margin-bottom:0}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;margin:18px 0}ul,ol{margin:0;padding-left:22px}li+li{margin-top:10px}
-nav,.actions{display:flex;gap:12px 20px;flex-wrap:wrap;margin:22px 0;align-items:center}.download{display:inline-flex;align-items:center;min-height:48px;background:var(--button);color:#fff;padding:10px 20px;border-radius:10px;text-decoration:none;font-weight:700}
-.hero{padding:10px 0 20px}.hero p{color:var(--sub);max-width:660px}.features{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:26px 0;border-top:1px solid var(--line)}.features p{color:var(--sub)}.english{color:var(--sub)}.scope{display:block;margin:6px 0}.summary{border-left:3px solid var(--line);padding-left:18px;margin-top:26px}footer{border-top:1px solid var(--line);margin-top:28px;padding-top:20px;font-size:.94rem;color:var(--sub)}
-@media(max-width:520px){main{padding:22px 18px 36px}header{flex-wrap:wrap;gap:10px}.platforms{width:100%;margin-left:0}.features{grid-template-columns:1fr;gap:22px}.panel{padding:20px 18px}}
-@media(prefers-color-scheme:dark){:root{--bg:#101823;--surface:#192536;--ink:#e7eef8;--sub:#b6c5d9;--line:#34465f;--accent:#a6c5ff;--button:#295fbe}}
-</style>
+<link rel="canonical" href="https://multikeep.app/">
+<title>MultiKeep — 화면 옆에 두는 메모 서랍</title>
+<meta name="description" content="메모·체크리스트·알림·이미지를 PC 화면 옆 서랍에 담아 두고, 휴대폰에서 바로 이어 씁니다. Windows PC·Android용 MultiKeep.">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://multikeep.app/">
+<meta property="og:title" content="MultiKeep — 화면 옆에 두는 메모 서랍">
+<meta property="og:description" content="메모·체크리스트·알림·이미지를 PC 화면 옆 서랍에 담아 두고, 휴대폰에서 바로 이어 씁니다. Windows PC·Android용 MultiKeep.">
+<meta property="og:image" content="https://multikeep.app/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="endcue.css">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<main>
-<header><img src="logo.png" width="52" height="52" alt=""><a class="brand" href="index.html">MultiKeep</a><span class="platforms">Windows · Android</span></header>
-<section class="hero" aria-labelledby="intro">
-<h1 id="intro">담아 두고, 정리하고.<br>필요할 때 바로 가까이.</h1>
-<p>캡처 이미지부터 메모와 체크리스트까지, MultiKeep에 모아 두세요. PC의 이미지 서랍에서 찾던 자료를 휴대폰에서도 이어서 볼 수 있습니다.</p>
-<div class="actions"><a class="download" href="https://github.com/hyuniljoo-star/multikeep/releases/latest">MultiKeep 내려받기</a><a href="privacy.html">개인정보처리방침</a></div>
+
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="30" height="30"><span>MultiKeep</span></a>
+    <nav class="nav" aria-label="바로 가기">
+      <a href="#pin">붙여 두기</a>
+      <span class="feat" id="feat"><a href="#use" id="featBtn" aria-expanded="false" aria-controls="featPop">주요 기능<i class="chev2" aria-hidden="true"></i></a>
+        <div class="feat-pop" id="featPop"><div class="feat-card"><a href="#folder"><b>폴더 정리</b><small>폴더 안에 폴더까지</small></a><a href="#use"><b>바로 적기</b><small>쓰던 화면 위에서</small></a><a href="#phone"><b>이어 쓰기 <span class="pro">Pro</span></b><small>휴대폰에서 PC로</small></a><a href="#memo"><b>메모 꾸미기</b><small>색·형광펜·글꼴·이미지</small></a><a href="#ai"><b>AI 정리</b><small>요약·할 일</small></a><a href="#more"><b>더 많은 기능</b><small>PDF·글자 복사·검색</small></a></div></div></span>
+      <a href="#safe">보안</a>
+      <a href="#price">요금</a>
+      <a href="#faq">궁금해요</a>
+    </nav>
+    <div class="mnav" id="mnav">
+      <button type="button" class="mnav-btn" id="mnavBtn" aria-expanded="false" aria-controls="mnavPop" aria-label="메뉴"><i></i></button>
+      <nav class="feat-pop" id="mnavPop" aria-label="바로 가기"><div class="feat-card"><a href="#folder"><b>폴더 정리</b><small>폴더 안에 폴더까지</small></a><a href="#use"><b>바로 적기</b><small>쓰던 화면 위에서</small></a><a href="#phone"><b>이어 쓰기 <span class="pro">Pro</span></b><small>휴대폰에서 PC로</small></a><a href="#memo"><b>메모 꾸미기</b><small>색·형광펜·글꼴·이미지</small></a><a href="#ai"><b>AI 정리</b><small>요약·할 일</small></a><a href="#more"><b>더 많은 기능</b><small>PDF·글자 복사·검색</small></a><p><a href="#pin">붙여 두기</a><a href="#safe">보안</a><a href="#price">요금</a><a href="#faq">궁금해요</a></p></div></nav>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ───────── 첫 화면 + 써 보기 ───────── -->
+<section class="hero">
+  <div class="wrap hero-head">
+    <h1><span class="line">보던 화면 옆에,</span> <span class="line"><em>메모 서랍</em> 하나.</span></h1>
+    <p class="lead">PC에서 바로 적고 바탕화면에 붙인 뒤, 휴대폰에서 이어&nbsp;써요.</p>
+    <div class="hero-row">
+      <div class="hero-act">
+        <a class="btn btn-primary" href="#get">출시 소식 보기</a>
+        <a class="btn btn-soft" href="#try" id="heroTry"><span class="only-pc" id="tryLabel">직접 눌러 보기</span><span class="only-m">사용 화면 보기</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap try" id="try">
+    <p class="stepcue" id="stepcue" aria-live="polite"></p>
+
+    <div class="stage-box">
+    <div class="stage" id="stage">
+      <!-- PC 화면 -->
+      <div class="pc">
+        <div class="screen" id="screen">
+          <div class="doc" aria-hidden="true">
+            <div class="doc-bar"><i></i><i></i><i></i><span>강릉 여행 계획 — 문서</span></div>
+            <div class="doc-body">
+              <h4>강릉 여행 계획</h4>
+              <p>09:00 서울역 출발<br>11:30 경포호 산책<br>15:00 숙소 체크인</p>
+              <div class="doc-box"><img src="assets/sea.jpg" alt=""></div>
+            </div>
+          </div>
+          <div class="taskbar" aria-hidden="true"><i></i><i></i><i></i><i></i><span>오후 2:14</span></div>
+          <div class="arrived back" id="back" role="status" aria-live="polite">PC에도 반영</div>
+
+          <div class="drawer" id="drawer">
+            <button class="mark" id="mark" type="button" aria-label="서랍 열기" aria-expanded="false"><img src="assets/icon.png" alt=""><span>서랍</span></button>
+            <div class="dw" id="dw">
+              <div class="dw-head">
+                <img src="assets/icon.png" alt=""><b>MultiKeep</b>
+                <button class="x" id="dwClose" type="button" aria-label="서랍 접기">×</button>
+              </div>
+              <div class="dw-img">
+                <div class="dw-title"><b>최근 이미지</b><small>3개</small></div>
+                <div class="thumbs">
+                  <figure><img src="assets/sea.jpg" alt=""><figcaption>경포호</figcaption></figure>
+                  <figure><img src="assets/receipt.jpg" alt=""><figcaption>카페 영수증</figcaption></figure>
+                  <figure><img src="assets/anmok.svg" alt=""><figcaption>안목해변</figcaption></figure>
+                </div>
+              </div>
+              <div class="dw-memo">
+                <div class="dw-title"><b>최근 메모</b><small id="count">3개</small>
+                  <span class="grow"></span>
+                  <button class="add" id="addMemo" type="button">+ 메모</button>
+                  </div>
+                <div class="cards" id="pcCards">
+                  <article class="card c-yellow check" data-card="shop" data-id="shop">
+                    <h5><i class="ck-ic">✓</i>여행 장보기</h5>
+                    <ul>
+                      <li class="done"><button type="button" class="box" data-item="0" aria-pressed="true" tabindex="-1"></button><span>생수</span></li>
+                      <li><button type="button" class="box" data-item="1" id="egg" aria-pressed="false" aria-label="달걀 완료 표시"></button><span>달걀</span></li>
+                      <li><button type="button" class="box" data-item="2" aria-pressed="false" aria-label="귤 완료 표시"></button><span>귤</span></li>
+                    </ul>
+                    <div class="bar"><em>1/3</em><i><u style="--p:.333"></u></i></div>
+                  </article>
+                  <article class="card c-blue" data-id="lake"><h5>경포호</h5><p>저녁에 산책<br>노을 보기</p></article>
+                  <article class="card c-pink" data-id="stay"><h5>숙소 메모</h5><p>체크인 오후 3시<br>주차 가능</p></article>
+                </div>
+                <div class="editor" id="editor" aria-hidden="true" inert>
+                  <div class="ed-top"><span class="ed-dot"></span><b>새 메모</b></div>
+                  <textarea id="memoText" rows="3" maxlength="60" aria-label="메모 내용 (저장되거나 전송되지 않아요)">토요일 아침 9시, 서울역 3번 출구</textarea>
+                  <div class="ed-foot"><small>체험용 화면이라 입력한 내용은 남지 않아요</small><button type="button" id="doneMemo">완료</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="pc-foot" aria-hidden="true"></div>
+      </div>
+
+      <!-- 휴대폰 -->
+      <div class="phone" id="phoneMock">
+        <div class="ph-screen">
+          <div class="ph-status"><span>2:14</span><span>●●●</span></div>
+          <div class="ph-head"><b><span id="phTitle">미분류</span><i class="chev"></i></b><span class="ph-ic">🔍</span><span class="ph-ic">☁</span></div>
+          <div class="ph-views" id="phViews">
+          <div class="cards ph-cards" id="phCards">
+            <article class="card c-yellow check" data-card="shop" data-id="shop">
+              <h5><i class="ck-ic">✓</i>여행 장보기</h5>
+              <ul>
+                <li class="done"><button type="button" class="box" data-item="0" aria-pressed="true" aria-label="휴대폰에서 생수 완료 표시"></button><span>생수</span></li>
+                <li><button type="button" class="box" data-item="1" aria-pressed="false" aria-label="휴대폰에서 달걀 완료 표시"></button><span>달걀</span></li>
+                <li><button type="button" class="box" data-item="2" aria-pressed="false" aria-label="휴대폰에서 귤 완료 표시"></button><span>귤</span></li>
+              </ul>
+              <div class="bar"><em>1/3</em><i><u style="--p:.333"></u></i></div>
+            </article>
+            <article class="card c-blue" data-id="lake" tabindex="0"><h5>경포호</h5><p>저녁에 산책<br>노을 보기</p></article>
+            <article class="card c-pink" data-id="stay" tabindex="0"><h5>숙소 메모</h5><p>체크인 오후 3시<br>주차 가능</p></article>
+          </div>
+          <div class="ph-imgs" aria-label="견본 이미지">
+            <figure><img src="assets/sea.jpg" alt="경포호"><figcaption>경포호</figcaption></figure>
+            <figure><img src="assets/receipt.jpg" alt="영수증"><figcaption>카페 영수증</figcaption></figure>
+            <figure><img src="assets/anmok.svg" alt="안목해변"><figcaption>안목해변</figcaption></figure>
+            <figure><img src="assets/sea.jpg" alt="노을"><figcaption>노을 자리</figcaption></figure>
+          </div>
+          </div>
+          <div class="ph-nav"><button type="button" class="on" id="tabMemo">메모</button><button type="button" class="plus" id="phPlus" aria-label="만들기">＋</button><button type="button" id="tabImg">이미지</button></div>
+
+          <div class="ph-sheet" id="phSheet" inert>
+            <i class="ph-dim" id="phDim"></i>
+            <div class="ph-panel" role="dialog" aria-label="새로 만들기">
+              <div class="ph-st"><b>새로 만들기</b><button type="button" id="phClose" aria-label="닫기">×</button></div>
+              <p>새로 쓰기</p>
+              <div class="ph-write"><button type="button" id="phWrite" class="w-note"><i>✎</i>메모 작성</button><button type="button" class="w-check"><i>☑</i>체크리스트</button><button type="button" class="w-voice"><i>🎙</i>받아쓰기</button></div>
+              <p>가져오기</p>
+              <div class="ph-take"><button type="button"><i>🖼</i>이미지</button><button type="button"><i>📷</i>카메라</button><button type="button"><i>📄</i>문서 스캔</button><button type="button"><i>📋</i>붙여넣기</button></div>
+              <button type="button" class="ph-pdf"><b>PDF</b><small>이전 작업 이어서 만들기</small></button>
+            </div>
+          </div>
+
+          <div class="ph-ed" id="phEd" inert>
+            <div class="ph-st"><button type="button" id="phCancel" aria-label="닫기">‹</button><b id="phEdTitle">새 메모</b><button type="button" class="ph-ok" id="phDone">완료</button></div>
+            <textarea id="phText" maxlength="60" aria-label="휴대폰 메모 글 (저장되거나 전송되지 않아요)"></textarea>
+          </div>
+          <div class="arrived" id="arrived" role="status" aria-live="polite">휴대폰에 도착</div>
+        </div>
+      </div>
+
+      <span class="ripple" id="ripple" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div class="coach" id="coach" role="status" aria-live="polite"><span></span></div>
+    </div>
+
+    <button type="button" class="go-auto" id="goAuto" aria-label="눌러서 사용 화면 보기" hidden></button>
+    </div>
+
+    <div class="auto-ctl">
+      <button type="button" class="btn btn-soft btn-sm" id="autoBtn">일시정지</button>
+    </div>
+  </div>
 </section>
-<div class="features">
-<section aria-labelledby="collect"><h2 id="collect">이미지와 생각을 한곳에</h2><p>이미지 서랍과 클립보드 캡처, 메모와 체크리스트로 필요한 내용을 담으세요. 폴더와 즐겨찾기로 자주 쓰는 자료를 정리할 수 있습니다.</p></section>
-<section aria-labelledby="protect"><h2 id="protect">개인 자료를 내 기기에</h2><p>자료는 기본적으로 기기에 저장됩니다. 앱 잠금과 자료별 보호를 설정하고, 백업 파일을 만들어 따로 보관할 수 있습니다.</p></section>
-</div>
-<section class="panel" aria-labelledby="sync"><h2 id="sync">PC와 휴대폰 사이, Google Drive로 연결</h2>
-<p>동기화를 켜고 같은 Google 계정과 동기화 공간에 연결하면 Windows PC와 Android 휴대폰 사이에서 이미지·메모·체크리스트를 맞춥니다. 자료는 <strong>사용자 본인의 Google Drive</strong>에 있는 앱 폴더에 저장됩니다.</p>
-<p class="note">동기화는 선택 기능입니다. 새 폴더 이름은 「MultiKeep 동기화」이며, 동기화 암호화를 설정하면 기기에서 내용을 암호화해 전송합니다. 권한과 암호화 범위는 <a href="privacy.html#google">개인정보처리방침</a>에서 확인할 수 있습니다.</p></section>
-<section class="english summary" lang="en" aria-labelledby="english"><h2 id="english">Your personal drawer, across devices.</h2><p>MultiKeep keeps images, notes and checklists organized on Windows and Android. Optional Google Drive sync connects your PC and phone through your own Drive folder. Organize with folders and favorites, protect private items, and keep backups. See our <a href="privacy.html#english">Privacy Policy summary</a>.</p></section>
-<footer><p>MultiKeep · <a href="privacy.html">개인정보처리방침</a></p><p>문의: <a href="mailto:support@multikeep.app">support@multikeep.app</a></p></footer>
+
+<!-- ───────── 붙여 두기 ───────── -->
+<section class="sec" id="pin">
+  <div class="wrap">
+    <header class="sec-head rv">
+      <h2>붙여 두면 앱을 따로 열지 않아도&nbsp;돼요.</h2>
+      <p>PC는 바탕화면에, 휴대폰은 홈 화면에. 붙인 채로 바로 고치고 체크해요.</p>
+    </header>
+
+    <div class="pins">
+      <article class="pin pin-pc rv">
+        <div class="pin-head"><h3>PC 바탕화면 포스트잇</h3><p>서랍에서 끌어다 놓으면 바로 붙어요. 옮기고 고치고 체크까지 한 번에.</p></div>
+        <div class="desk" id="desk">
+          <div class="dicons" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="strip" id="strip" aria-hidden="true"><img src="assets/icon.png" alt=""><i class="c-purple"></i><i class="c-green"></i><i class="c-img"></i></div>
+          <div class="sticky s-memo" tabindex="0" aria-label="메모 포스트잇. 윗부분을 끌거나 방향키로 옮길 수 있어요">
+            <div class="grip"><b>토요일 출발</b></div>
+            <textarea rows="3" maxlength="40" aria-label="포스트잇 글 (저장되거나 전송되지 않아요)">아침 9시 서울역
+3번 출구</textarea>
+          </div>
+          <div class="sticky s-check" tabindex="0" aria-label="체크 포스트잇. 윗부분을 끌거나 방향키로 옮길 수 있어요">
+            <div class="grip"><b>챙길 것</b></div>
+            <label><input type="checkbox" checked><span>카메라</span></label>
+            <label><input type="checkbox"><span>충전기</span></label>
+            <label><input type="checkbox"><span>선글라스</span></label>
+          </div>
+          <div class="sticky s-img" tabindex="0" aria-label="이미지 포스트잇. 끌거나 방향키로 옮길 수 있어요">
+            <div class="grip"><b>경포호</b></div>
+            <img src="assets/sea.jpg" alt="경포호 풍경" draggable="false">
+          </div>
+          <div class="taskbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="coach desk-coach" id="deskCoach" data-side="bottom"><span>윗부분은 옮기기, 안쪽은 바로 수정</span></div>
+        </div>
+      </article>
+
+      <article class="pin pin-ph rv">
+        <div class="pin-head"><h3>휴대폰 홈 화면 위젯</h3><p>체크리스트도 메모도, 위젯을 누르면 작은 창에서 바로 고쳐요.</p></div>
+        <div class="home" id="home">
+          <div class="home-in" id="homeIn">
+            <p class="clock">2:14<small>12월 22일 화요일</small></p>
+            <button type="button" class="wg wg-check" id="wg" aria-haspopup="dialog" aria-label="여행 장보기 위젯 열기">
+              <b>여행 장보기</b><em id="wgCount">1/3</em>
+              <span class="wg-list" id="wgList"></span>
+            </button>
+            <button type="button" class="wg wg-memo" id="wgMemo" aria-haspopup="dialog" aria-label="숙소 메모 위젯 열기"><b>숙소</b><span id="wgMemoText">체크인 오후 3시</span></button>
+            <div class="appicons" aria-hidden="true"><i></i><i></i><i></i><img src="assets/icon.png" alt=""></div>
+            <span class="tap" id="tap" aria-hidden="true">눌러 보세요</span>
+          </div>
+          <div class="pop" id="popMemo" role="dialog" aria-label="숙소 메모 팝업" inert>
+            <div class="pop-card pop-blue">
+              <div class="pop-title"><b>숙소</b><em>메모</em></div>
+              <textarea id="popText" maxlength="60" rows="4" aria-label="메모 글 (저장되거나 전송되지 않아요)">체크인 오후 3시</textarea>
+              <div class="pop-foot"><span>앱에서 열기</span><button type="button" id="popMemoDone">완료</button></div>
+            </div>
+          </div>
+          <div class="pop" id="pop" role="dialog" aria-label="여행 장보기 팝업" inert>
+            <div class="pop-card">
+              <div class="pop-title"><b>여행 장보기</b><em id="popCount">1/3 완료</em></div>
+              <div id="popList">
+                <label><input type="checkbox" checked><span>생수</span></label>
+                <label><input type="checkbox"><span>달걀</span></label>
+                <label><input type="checkbox"><span>귤</span></label>
+              </div>
+              <form class="pop-add" id="popAdd"><input type="text" maxlength="14" placeholder="＋ 항목 추가" aria-label="항목 추가 (저장되거나 전송되지 않아요)"></form>
+              <div class="pop-foot"><span>앱에서 열기</span><button type="button" id="popDone">완료</button></div>
+            </div>
+          </div>
+        </div>
+        <p class="pin-note">메모·체크·이미지를 붙일 수 있어요. 단, 이미지나 앱 잠금 상태에서는 앱이 열려요.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 폴더 ───────── -->
+<section class="sec" id="folder">
+  <div class="wrap fd-split">
+    <div class="fd-side-text">
+    <header class="sec-head rv">
+      <h2>폴더로 관리하세요</h2>
+      <p>메모도 이미지도 폴더에 담고, 폴더 안에 폴더를 만들어요. PC와 휴대폰 모두 돼요.</p>
+    </header>
+    <div class="fd-chips rv" id="fdChips"><button type="button" aria-pressed="false">메모 옮기기</button><button type="button" aria-pressed="false">폴더 만들기</button><button type="button" aria-pressed="false">폴더 안에 넣기</button><button type="button" aria-pressed="false">순서 바꾸기</button></div>
+    </div>
+    <div class="fd-wrap rv" id="fdWrap">
+    <div class="fd" id="fd">
+      <aside class="fd-rail">
+        <button type="button" class="fd-row" data-f="recent"><i class="ic-clock"></i><span>최근</span><em></em></button>
+        <button type="button" class="fd-row" data-f="inbox"><i class="ic-box"></i><span>미분류</span><em></em></button>
+        <p class="fd-top" id="fdTop">폴더</p>
+        <div id="fdList"></div>
+        <button type="button" class="fd-add" id="fdAdd">＋ 새 폴더</button>
+      </aside>
+      <div class="fd-main">
+        <div class="fd-head"><b id="fdTitle">미분류</b><button type="button" id="fdReset">처음으로</button></div>
+        <div class="fd-grid" id="fdGrid"></div>
+      </div>
+    </div>
+    <div class="coach fd-coach" id="fdCoach" role="status" aria-live="polite"><span></span></div>
+    </div>
+    <p class="fd-hint rv" id="fdHint" role="status"></p>
+  </div>
+</section>
+
+<!-- ───────── 주요 기능 ───────── -->
+<section class="sec sec-tint" id="use">
+  <div class="wrap">
+    <header class="sec-head rv">
+      <h2>열고, 적고, 다시 접으면 끝.</h2>
+      <p>창을 옮기거나 화면을 전환할 필요 없어요. 쓰던 화면 위에서 바로 적어요.</p>
+    </header>
+
+    <div class="use-grid">
+      <div class="use-col">
+        <article class="tile t-drag rv">
+          <h3>PC에서 끌어다 놓으면 끝</h3>
+          <p>서랍에서 다른 프로그램으로 끌면 이미지는 파일로, 메모는 글자로 들어가요.</p>
+          <div class="dg-box" id="drag" role="group" aria-label="끌어다 놓기 체험. 저장되거나 전송되지 않아요">
+            <div class="dg-drawer">
+              <b><img src="assets/icon.png" alt="">서랍</b>
+              <div class="dg-img" role="button" tabindex="0" aria-label="경포호 이미지를 메시지 창에 넣기"><img src="assets/sea.jpg" alt="" draggable="false"><span>경포호</span></div>
+              <div class="dg-memo" role="button" tabindex="0" aria-label="숙소 메모를 메시지 창에 넣기"><b>숙소 메모</b><span>체크인 오후 3시</span></div>
+            </div>
+            <p class="dg-hint" aria-live="polite">눌러서 직접 해 보세요</p>
+            <div class="dg-win">
+              <div class="dg-bar"><i></i><i></i><i></i>메시지 · 친구<button type="button" class="dg-clear">비우기</button></div>
+              <div class="dg-chat">
+                <div class="dg-file"><img src="assets/sea.jpg" alt=""><span>경포호.png</span></div>
+                <div class="dg-input"><span class="dg-text">체크인 오후 3시</span></div>
+              </div>
+            </div>
+            <div class="dg-ghost dg-g1"><img src="assets/sea.jpg" alt=""></div>
+            <div class="dg-ghost dg-g2">체크인 오후 3시</div>
+            <svg class="dg-cur" viewBox="0 0 20 24"><path d="M2 2v17l4.600-4.200 3 7.200 3.600-1.500-3-7H16z" fill="#171a2c" stroke="#fff" stroke-width="1.600" stroke-linejoin="round"/></svg>
+          </div>
+        </article>
+      </div>
+      <figure class="tile t-shot rv">
+        <picture>
+          <source media="(max-width:640px)" srcset="assets/app-screen-m.jpg" width="934" height="1240">
+          <img src="assets/app-screen.jpg" alt="MultiKeep PC 서랍 화면: 위에는 이미지, 아래에는 메모와 체크리스트" loading="lazy" width="1320" height="1240">
+        </picture>
+        <figcaption>MultiKeep PC 화면 (예시 자료)</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 메모 꾸미기 ───────── -->
+<section class="sec" id="memo">
+  <div class="wrap show-grid">
+    <header class="show-text rv">
+      <h2>보기 좋게 적어 두세요.</h2>
+      <p>색과 형광펜, 글꼴을 고르고 이미지는 10장까지 붙여요.</p>
+      <ul class="scene-list"><li><button type="button">메모 색</button></li><li><button type="button">형광펜</button></li><li><button type="button">글꼴</button></li><li><button type="button">이미지 붙이기</button></li></ul>
+    </header>
+    <div class="demo demo-memo rv" id="deco">
+      <p class="now" aria-hidden="true">메모 색</p>
+      <button type="button" class="play">일시정지</button>
+      <svg class="ink" aria-hidden="true"></svg>
+      <p class="hand" aria-hidden="true"></p>
+      <div class="paper-memo" data-color="yellow" data-font="" role="img" aria-label="메모에 색, 형광펜, 글꼴, 이미지를 차례로 적용하는 그림">
+        <div class="pm-top"><span>☆</span><b>강릉 메모</b><span>×</span></div>
+        <div class="pm-body">
+          <p>경포호 산책 후 <mark style="--hl:#ffe66d">순두부</mark> 먹기<br><mark style="--hl:#ff9aa2">카메라</mark> 꼭 챙기기!<br>숙소 체크인은 오후 3시</p>
+          <div class="paper-fonts"><img data-f="malgun" src="assets/font-malgun.png" alt="" width="300" height="84" loading="lazy"><img data-f="batang" src="assets/font-batang.png" alt="" width="300" height="84" loading="lazy"><img data-f="gungsuh" src="assets/font-gungsuh.png" alt="" width="300" height="84" loading="lazy"><img data-f="gulim" src="assets/font-gulim.png" alt="" width="300" height="84" loading="lazy"></div>
+        </div>
+        <div class="attach"><div><i><img src="assets/sea.jpg" alt="" loading="lazy"></i><i><img src="assets/anmok.svg" alt="" loading="lazy"></i><i><img src="assets/receipt.jpg" alt="" loading="lazy"></i><i><img src="assets/sea.jpg" alt="" loading="lazy"></i><i><img src="assets/anmok.svg" alt="" loading="lazy"></i><i><img src="assets/sea.jpg" alt="" loading="lazy"></i><i><img src="assets/receipt.jpg" alt="" loading="lazy"></i><i><img src="assets/anmok.svg" alt="" loading="lazy"></i><i><img src="assets/sea.jpg" alt="" loading="lazy"></i><i><img src="assets/anmok.svg" alt="" loading="lazy"></i></div><em>0/10</em></div>
+      </div>
+      <div class="tools" aria-hidden="true">
+        <div class="tool t-color on"><i data-c="yellow"></i><i data-c="pink"></i><i data-c="blue"></i><i data-c="green"></i><i data-c="purple"></i><i data-c="gray"></i></div>
+        <div class="tool t-hl"><i style="background:#ffe66d"></i><i style="background:#ffbb7c"></i><i style="background:#ff9aa2"></i><i style="background:#f6a6df"></i><i style="background:#d7b7ff"></i><i style="background:#a6c9ff"></i><i style="background:#8ee0e9"></i><i style="background:#a8e6a1"></i><i style="background:#c7df81"></i><i style="background:#c9c9c9"></i></div>
+        <div class="tool t-font"><span data-f="malgun">맑은 고딕</span><span data-f="batang">바탕</span><span data-f="gungsuh">궁서</span><span data-f="gulim">굴림</span></div>
+        <div class="tool t-img"><span>📎 이미지 붙이기</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── AI ───────── -->
+<section class="sec sec-tint" id="ai">
+  <div class="wrap show-grid flip">
+    <header class="show-text rv">
+      <h2>적어 둔 메모,<br>AI가 정리해요.</h2>
+      <p>원문은 언제든 다시 볼 수 있어요.</p>
+      <ul class="scene-list"><li><button type="button">요약하기</button></li><li><button type="button">번역하기</button></li><li><button type="button">문장 다듬기</button></li><li><button type="button">AI에게 요청하기</button></li></ul>
+      <p class="ai-facts">처음 1,000크레딧 · Pro 매달 5,000 · 평생 매달 1,500<br>구글 로그인 후 사용해요. AI를 쓸 때만 그 메모 글을 AI 회사로 보내요.</p>
+    </header>
+    <div class="demo demo-ai rv" id="aiDemo">
+      <p class="now" aria-hidden="true">요약하기</p>
+      <button type="button" class="play">일시정지</button>
+      <div class="ai-memo" role="img" aria-label="메모에서 AI로 요약, 번역, 문장 다듬기, 직접 요청을 차례로 쓰는 그림">
+        <div class="am-top"><span class="am-style">스타일 ▾</span><span class="ai-go">AI</span><span class="am-x">×</span></div>
+        <h4 class="ai-title">새 메모</h4>
+        <div class="ai-bar"></div>
+        <div class="ai-body"></div>
+        <div class="ai-pane" aria-hidden="true">
+          <div class="ai-views" data-view="menu">
+            <div class="ai-menu">
+              <b class="ai-head">AI로 메모 정리<span>✕</span></b>
+              <span data-k="title">제목 만들기<small>약 2</small></span>
+              <span data-k="summary">요약하기<small>약 9</small></span>
+              <span data-k="tasks">할 일 뽑기<small>약 6</small></span>
+              <span data-k="translate">영어로 번역하기<small>약 4 ⌄</small></span>
+              <span data-k="polish">문장 다듬기<small>약 24</small></span>
+              <span data-k="custom">AI에게 요청하기<small>›</small></span>
+              <em>남은 크레딧<b>1,000</b></em>
+            </div>
+            <div class="ai-langs">
+              <b class="ai-head">번역할 언어<span>✕</span></b>
+              <div><span>영어</span><span>한국어</span><span>일본어</span><span>중국어</span><span>독일어</span><span>프랑스어</span></div>
+            </div>
+            <div class="ai-ask">
+              <b class="ai-head">AI에게 요청하기<span>✕</span></b>
+              <div class="ai-field"><span></span><u></u></div>
+              <div class="ai-send">요청하기</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 이어 쓰기 ───────── -->
+<section class="sec" id="phone">
+  <div class="wrap">
+    <header class="sec-head rv">
+      <h2>자리에서 일어나도 이어져요. <span class="pro">Pro</span></h2>
+      <p class="nochat"><b>더 이상 나에게 채팅을 보낼 필요 없어요.</b><br>휴대폰에서 「공유」로 저장하면 PC에서 바로 이어 써요.</p>
+      <p>내 구글 드라이브·원드라이브·드롭박스로 연결해요. 새 기기는 QR 스캔 한 번(안 되면 6자리 번호)이면 끝나요.</p>
+    </header>
+
+    <div class="flow rv" id="flow">
+      <h3>캡처 한 장이 이렇게 이어져요</h3>
+      <p class="fl-name">캡처 → PDF</p>
+      <ol class="fl-row">
+        <li><div class="fl-art"><svg viewBox="0 0 120 96"><rect x="4" y="6" width="112" height="76" rx="7" fill="#1d1f30"/><rect x="8" y="10" width="104" height="68" rx="3" fill="#c9d4ff"/><path d="M48 88h24" stroke="#1d1f30" stroke-width="5" stroke-linecap="round"/><path d="M60 82v6" stroke="#1d1f30" stroke-width="7"/><image href="assets/sea.jpg" x="14" y="15" width="92" height="58" preserveAspectRatio="xMidYMid slice"/><path fill="#0d0f20" fill-opacity=".48" fill-rule="evenodd" d="M14 15h92v58H14zM30 25h60v38H30z"/><rect class="fx-sel" x="30" y="25" width="60" height="38" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/><path class="fx-cross" d="M90 55v16M82 63h16" stroke="#5a45e0" stroke-width="3" stroke-linecap="round"/></svg></div><em class="d-pc">PC</em><span><kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></span></li>
+        <li><div class="fl-art"><svg viewBox="0 0 120 96"><rect x="6" y="4" width="108" height="88" rx="9" fill="#fff" stroke="#cfcde0"/><image href="assets/sea.jpg" x="11" y="9" width="98" height="62" preserveAspectRatio="xMidYMid slice"/><g fill="none" stroke="#ff3b47" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path class="fx-ln" pathLength="1" d="M86 62L56 38"/><path class="fx-ln fx-late" pathLength="1" d="M56 50V38h12"/></g><g class="fx-pop"><rect x="74" y="56" width="30" height="14" rx="4" fill="#ff3b47"/><text x="89" y="66.5" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">여기</text></g><circle cx="42" cy="81" r="6" fill="#ff3b47"/><circle cx="60" cy="81" r="6" fill="#ffd400"/><circle cx="78" cy="81" r="6" fill="#5a45e0"/></svg></div><em class="d-pc">PC</em><span>화살표 표시</span></li>
+        <li><div class="fl-art"><svg viewBox="0 0 120 96"><g class="fx-fan"><rect x="24" y="10" width="58" height="80" rx="5" fill="#fff" stroke="#bdbbd3" transform="rotate(-9 53 50)"/></g><rect x="34" y="6" width="62" height="86" rx="5" fill="#fff" stroke="#a9a6c4" stroke-width="1.5"/><image href="assets/sea.jpg" x="40" y="12" width="50" height="32" preserveAspectRatio="xMidYMid slice"/><path d="M76 38L62 26M62 33v-7h7" fill="none" stroke="#ff3b47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><image href="assets/receipt.jpg" x="40" y="49" width="22" height="26" preserveAspectRatio="xMidYMid slice"/><path d="M68 53h22M68 61h18M68 69h22M40 83h50" stroke="#9a9fb8" stroke-width="3" stroke-linecap="round"/><g class="fx-pop"><rect x="78" y="66" width="38" height="22" rx="6" fill="#e5323e"/><text x="97" y="81.5" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">PDF</text></g></svg></div><em class="d-pc">PC</em><span>PDF로 묶기</span></li>
+      </ol>
+      <p class="fl-name">캡처 → 공유</p>
+      <ol class="fl-row">
+        <li><div class="fl-art"><svg viewBox="0 0 120 96"><rect x="4" y="6" width="112" height="76" rx="7" fill="#1d1f30"/><rect x="8" y="10" width="104" height="68" rx="3" fill="#c9d4ff"/><path d="M48 88h24" stroke="#1d1f30" stroke-width="5" stroke-linecap="round"/><path d="M60 82v6" stroke="#1d1f30" stroke-width="7"/><rect x="14" y="18" width="48" height="50" rx="3" fill="#fff"/><path d="M20 27h34M20 36h28M20 45h34M20 54h22" stroke="#b9bdd3" stroke-width="3" stroke-linecap="round"/><rect x="68" y="10" width="44" height="68" fill="#fff"/><rect x="68" y="10" width="44" height="11" fill="#cddbf5"/><path d="M73 15.5h18" stroke="#4e6fae" stroke-width="3" stroke-linecap="round"/><g class="fx-slide"><image href="assets/sea.jpg" x="73" y="26" width="34" height="24" preserveAspectRatio="xMidYMid slice"/><rect x="73" y="26" width="34" height="24" rx="2" fill="none" stroke="#5a45e0" stroke-width="2.5"/></g><image href="assets/receipt.jpg" x="73" y="55" width="34" height="19" preserveAspectRatio="xMidYMid slice"/></svg></div><em class="d-pc">PC</em><span><kbd>Ctrl</kbd>+<kbd>V</kbd> 저장</span></li>
+        <li><div class="fl-art"><svg viewBox="0 0 120 96"><rect x="30" y="2" width="60" height="92" rx="11" fill="#1d1f30"/><rect x="34" y="7" width="52" height="82" rx="7" fill="#fff"/><path d="M40 16h20" stroke="#1d1f30" stroke-width="3.5" stroke-linecap="round"/><g class="fx-zoom"><image href="assets/sea.jpg" x="38" y="23" width="44" height="40" preserveAspectRatio="xMidYMid slice"/></g><image href="assets/receipt.jpg" x="38" y="66" width="21" height="19" preserveAspectRatio="xMidYMid slice"/><image href="assets/sea.jpg" x="61" y="66" width="21" height="19" preserveAspectRatio="xMidYMid slice"/></svg></div><em class="d-ph">휴대폰</em><span>바로 열기</span></li>
+        <li><div class="fl-art"><svg viewBox="0 0 120 96"><rect x="30" y="2" width="60" height="92" rx="11" fill="#1d1f30"/><rect x="34" y="7" width="52" height="82" rx="7" fill="#fff"/><image href="assets/sea.jpg" x="38" y="11" width="44" height="34" preserveAspectRatio="xMidYMid slice"/><rect x="34" y="7" width="52" height="82" rx="7" fill="#0d0f20" fill-opacity=".18"/><g class="fx-rise"><path d="M34 52a8 8 0 0 1 8-8h36a8 8 0 0 1 8 8v30a7 7 0 0 1-7 7H41a7 7 0 0 1-7-7z" fill="#fff" stroke="#cfcde0"/><text x="60" y="58" text-anchor="middle" font-size="9.5" font-weight="800" fill="#171a2c">공유</text><g class="fx-tap"><rect x="38" y="64" width="13" height="13" rx="4.5" fill="#ffd400"/><path d="M41.5 69h6M41.5 72h4" stroke="#4a3b00" stroke-width="1.6" stroke-linecap="round"/></g><rect x="54" y="64" width="13" height="13" rx="4.5" fill="#3d7bf0"/><path d="M57 68h7v5h-7zM57 68l3.5 3 3.5-3" fill="none" stroke="#fff" stroke-width="1.2"/><rect x="70" y="64" width="13" height="13" rx="4.5" fill="#2fb26a"/><path d="M73 70.5l8-3.5-3 8-1.5-3z" fill="#fff"/></g></svg></div><em class="d-ph">휴대폰</em><span>「공유」로 보내기</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 더 되는 것 ───────── -->
+<section class="sec" id="more">
+  <div class="wrap">
+    <header class="sec-head rv">
+      <h2>모아 두면, 이런 것도 돼요.</h2>
+    </header>
+
+    <div class="extras">
+      <article class="ex ex-pdf rv">
+        <div class="ex-art" aria-hidden="true"><i class="pg p1"></i><i class="pg p2"></i><i class="pg p3"></i></div>
+        <h3>PDF 만들기</h3>
+        <p>이미지와 메모를 골라 한 파일로 묶어요. 표지·쪽 번호 넣기까지 한 번에.</p>
+      </article>
+      <article class="ex ex-ocr rv">
+        <div class="ex-art" aria-hidden="true"><div class="paper"><span>경포 바다 카페</span><span>아메리카노 4,500</span><span>합계 4,500원</span><em></em></div></div>
+        <h3>사진 속 글자 복사</h3>
+        <p>이미지 속 글자를 바로 긁어와요. 서버 전송 없이 기기 안에서 처리해요.</p>
+      </article>
+      <article class="ex ex-find rv">
+        <div class="ex-art" aria-hidden="true"><div class="sbar">🔍 <span>바다 카페</span><u></u></div><div class="hits"><i></i><i></i><i></i></div></div>
+        <h3>통합 검색</h3>
+        <p>제목, 메모 내용, 사진 속 글자까지 한 번에 찾아요.</p>
+      </article>
+      <article class="ex ex-edit rv">
+        <div class="ex-art" aria-hidden="true">
+          <svg viewBox="0 0 220 130">
+            <rect x="10" y="8" width="200" height="114" rx="10" fill="#dfeaff"/>
+            <circle cx="182" cy="32" r="11" fill="#ffd45e"/>
+            <path d="M10 92q50-24 100-4t100-6v30a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10z" fill="#7fb6e8"/>
+            <rect x="22" y="20" width="86" height="38" rx="6" fill="#fff"/>
+            <path d="M31 31h66M31 41h52M31 51h60" stroke="#c4c9da" stroke-width="4" stroke-linecap="round"/>
+            <g class="e1" fill="none" stroke="#ff4d55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path class="ln2" pathLength="1" d="M162 96L122 62"/><path class="ln2" pathLength="1" d="M122 76V62h15"/></g>
+            <path class="e2 ln2" pathLength="1" d="M31 41h52" stroke="#ffd400" stroke-opacity=".6" stroke-width="10" stroke-linecap="round" fill="none"/>
+            <g class="e3 pop2"><rect x="138" y="96" width="58" height="22" rx="6" fill="#ff4d55"/><text x="167" y="111" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">여기!</text></g>
+            <g class="e4 pop2" transform="translate(24 94)"><path fill="#8b93ad" d="M0 0h10v10H0zM20 0h10v10H20zM40 0h10v10H40zM10 10h10v10H10zM30 10h10v10H30z"/><path fill="#c9cede" d="M10 0h10v10H10zM30 0h10v10H30zM0 10h10v10H0zM20 10h10v10H20zM40 10h10v10H40z"/></g>
+            <ellipse class="e5 ln2" pathLength="1" cx="182" cy="32" rx="19" ry="17" fill="none" stroke="#ff4d55" stroke-width="4"/>
+          </svg>
+        </div>
+        <h3>캡처 즉시 편집</h3>
+        <p>자르기, 펜, 화살표, 모자이크까지. 원본 따로 저장도 가능해요.</p>
+      </article>
+    </div>
+
+    <ul class="small-list rv">
+      <li><b>종이 문서 스캔</b>휴대폰으로 찍으면 반듯하게 보정</li>
+      <li><b>휴지통 30일</b>실수로 지워도 30일간 복구</li>
+      <li><b>백업 파일</b>PC에서 내보내고 폰에서 바로 열기</li>
+      <li><b>라이트·다크 모드</b>취향에 맞는 화면 테마</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ───────── 내 자료 ───────── -->
+<section class="sec sec-dark" id="safe">
+  <div class="wrap">
+    <header class="sec-head rv">
+      <h2>외부로 나가지 않아서 <em>안전</em>해요</h2>
+    </header>
+    <div class="sf-hero rv">
+      <p class="sf-big"><span><mark>내 기기</mark>와</span> <span><mark>내 클라우드</mark>에만</span> <span>남아요.</span></p>
+      <p class="sf-count"><span>회사 서버에 저장하는 내 메모·이미지</span><b role="img" aria-label="0개"><span class="roll" aria-hidden="true"><i><span>3</span><span>2</span><span>1</span><span>0</span></i></span><em aria-hidden="true">개</em></b></p>
+    </div>
+    <p class="sf-ai rv">AI를 쓸 때만 그 메모 글을 AI 회사로 보내요.</p>
+    <ul class="sf-rows">
+      <li class="rv"><b>업로드 전 자동 암호화</b><p>클라우드로 보내는 메모·이미지는 자동으로 암호화해 전송해요.</p></li>
+      <li class="rv lk-row"><span class="lk" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="lk-bow" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="10" rx="3"/></svg><i></i><i></i><i></i><i></i></span><b>앱 잠금</b><p>앱을 열 때 비밀번호를 확인해요. 휴대폰은 지문으로도 잠금을 풀 수 있어요.</p></li>
+      <li class="rv"><b>메모는 가입 없이</b><p>바로 적으면 돼요. 동기화는 내 클라우드 계정, AI는 구글 로그인이 필요해요.</p></li>
+      <li class="rv"><b>오류 보고 선택 가능</b><p>앱이 멈췄을 때 오류 기록만 보내며 메모·이미지는 보내지 않아요. 원치 않으면 끌 수 있어요.</p></li>
+    </ul>
+    <p class="note rv">기기에 저장된 자료는 Windows·Android 자체 보안 정책으로 보호돼요.</p>
+  </div>
+</section>
+
+<!-- ───────── 요금 ───────── -->
+<section class="sec" id="price">
+  <div class="wrap">
+    <header class="sec-head rv">
+      <h2>무료로 충분히 써 보고 고르세요.</h2>
+      <p>처음 한 달은 모든 기능을 무료로 써 보세요.</p>
+    </header>
+
+    <div class="seg rv" role="radiogroup" aria-label="Pro 결제 방식" id="seg">
+      <span class="seg-pill" aria-hidden="true"></span>
+      <button type="button" role="radio" aria-checked="false" data-plan="month">월간</button>
+      <button type="button" role="radio" aria-checked="true" data-plan="year">연간</button>
+      <button type="button" role="radio" aria-checked="false" data-plan="life">평생</button>
+    </div>
+
+    <div class="plans">
+      <article class="plan rv">
+        <h3>무료</h3>
+        <p class="won"><b>0원</b></p>
+        <p class="sub">한 기기용</p>
+        <ul>
+          <li>메모·체크 합쳐서 100개 <small>(최대 10개 추가 가능, 총 110개)</small></li>
+          <li>이미지 100장 <small>(최대 10장 추가 가능, 총 110장)</small></li>
+          <li>PDF 최대 20쪽(워터마크 포함)</li>
+          <li>AI 크레딧 처음 1,000</li>
+          <li>앱 잠금</li>
+          <li class="no">동기화는 Pro</li>
+        </ul>
+        <button class="btn btn-soft" type="button" disabled>출시 준비 중</button>
+      </article>
+      <article class="plan plan-pro rv">
+        <h3 class="pro-h">Pro <small class="est">예정 가격·구성 · 출시 때 바뀔 수 있어요</small></h3>
+        <div class="pricebox" id="pricebox" aria-live="polite">
+          <p class="won"><s id="was">39,000원</s><b id="now">33,000원</b><span id="per">/ 년</span></p>
+          <p class="sub" id="why">출시가</p>
+          <p class="others" id="others">월간 3,900원 · 평생 59,000원</p>
+        </div>
+        <ul>
+          <li>메모·체크 무제한</li>
+          <li>이미지 무제한</li>
+          <li>PDF 최대 300쪽 (워터마크 없음)</li>
+          <li>AI 크레딧 매달 <span id="aiCredit">5,000</span></li>
+          <li>앱 잠금</li>
+          <li><b>기기 간 동기화</b></li>
+        </ul>
+        <button class="btn btn-primary" type="button" disabled>결제 준비 중</button>
+      </article>
+    </div>
+    <p class="note center rv">휴지통에 남은 항목과 메모에 첨부한 이미지도 개수에 포함돼요.</p>
+  </div>
+</section>
+
+<!-- ───────── 질문 ───────── -->
+<section class="sec sec-tint" id="faq">
+  <div class="wrap narrow">
+    <header class="sec-head rv"><h2>궁금해요</h2></header>
+    <div class="qa rv">
+      <div class="q"><button type="button" aria-expanded="false">어떤 기기에서 쓸 수 있나요?</button><div class="a"><div><p>Windows PC와 Android(휴대폰·태블릿·폴더블)에서 쓸 수 있어요. 맥(Mac)과 아이폰은 아직 지원하지 않아요.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false">회원 가입을 해야 하나요?</button><div class="a"><div><p>메모는 가입 없이 바로 써요. AI는 구글 로그인 후 쓸 수 있어요. 동기화는 구글·마이크로소프트·드롭박스 계정을 연결하면 됩니다.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false">인터넷이 없어도 되나요?</button><div class="a"><div><p>네, 메모와 이미지는 인터넷 없이도 써요. AI, 동기화, 새 기기 연결, 업데이트에는 인터넷이 필요해요.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false">동기화는 무료인가요?</button><div class="a"><div><p>아니요, 동기화는 Pro 기능이에요.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false">새 휴대폰으로 바꾸면 어떻게 하나요?</button><div class="a"><div><p>쓰던 기기의 QR 코드를 새 휴대폰으로 찍으면 바로 연결돼요. 카메라를 쓰기 어려우면 6자리 번호로도 연결할 수 있어요.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false">두 기기에서 같은 메모를 고치면요?</button><div class="a"><div><p>변경 내용을 자동으로 합쳐 줘요. 서로 겹쳐서 합치기 어려울 때는 두 버전을 모두 남겨 직접 고를 수 있게 해 줘요.</p></div></div></div>
+      <div class="q"><button type="button" aria-expanded="false">다른 곳에서 받은 PDF를 고칠 수 있나요?</button><div class="a"><div><p>아니요. MultiKeep에 저장한 이미지와 메모를 골라 새 PDF로 만들어 주는 기능이에요.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── 받기 ───────── -->
+<section class="sec get" id="get">
+  <div class="wrap rv">
+    <img src="assets/icon.png" alt="" width="64" height="64">
+    <h2>곧 만나요.</h2>
+    <p>Microsoft Store와 Google Play 등록을 준비하고 있어요.</p>
+    <div class="stores">
+      <button class="store" type="button" disabled><small>Windows PC</small><b>Microsoft Store</b><em>출시 준비 중</em></button>
+      <button class="store" type="button" disabled><small>Android 휴대폰·태블릿</small><b>Google Play</b><em>출시 준비 중</em></button>
+    </div>
+  </div>
+</section>
+
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="24" height="24"><span>MultiKeep</span></a>
+    <nav aria-label="약관과 문의">
+      <a href="privacy.html">개인정보처리방침</a>
+      <a href="#" data-soon hidden>이용약관</a>
+      <a href="#" data-soon hidden>환불 정책</a>
+      <a href="mailto:support@multikeep.app">support@multikeep.app</a>
+    </nav>
+    <p>© 2026 MultiKeep</p>
+  </div>
+</footer>
+<div class="soon" id="soon" role="status">정식 출시 전 공개 예정이에요.</div>
+
+<script src="hand.js"></script>
+<script src="endcue.js"></script>
+<script src="app.js"></script>
+<script src="anim.js"></script>
+<script src="flow.js"></script>
+<script src="folder.js"></script>
+<script src="menu.js"></script>
 </body>
 </html>
